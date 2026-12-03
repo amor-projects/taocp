@@ -1,0 +1,77 @@
+.root {
+  position: relative;
+  display: inline;
+}
+
+.trigger {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline dotted var(--coral);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: var(--coral-t);
+}
+
+.card {
+  /* display:none (not just invisible) so a closed card near the right edge can't widen the page */
+  display: none;
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  top: calc(100% + 0.55rem);
+  flex-direction: column;
+  gap: 0.3rem;
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.95rem 0.8rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--coral);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+}
+
+.card[data-open="true"] {
+  display: flex;
+  animation: card-in 0.14s ease-out both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(5px);
+  }
+}
+
+.term {
+  font-weight: 600;
+  color: var(--coral-d);
+}
+
+.short {
+  color: var(--ink);
+}
+
+.more {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--link);
+}

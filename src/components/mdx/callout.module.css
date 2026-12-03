@@ -1,0 +1,193 @@
+.callout {
+  --tone: var(--sky);
+  --tone-t: var(--sky-t);
+  --tone-d: var(--sky-d);
+  position: relative;
+  margin-block: 1.6em;
+  padding: 0.85rem 1.15rem 1rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--tone-t);
+  color: var(--ink);
+  min-width: 0;
+}
+
+.callout[data-tone="sun"] {
+  --tone: var(--sun);
+  --tone-t: var(--sun-t);
+  --tone-d: var(--sun-d);
+}
+.callout[data-tone="sky"] {
+  --tone: var(--sky);
+  --tone-t: var(--sky-t);
+  --tone-d: var(--sky-d);
+}
+.callout[data-tone="mint"] {
+  --tone: var(--mint);
+  --tone-t: var(--mint-t);
+  --tone-d: var(--mint-d);
+}
+.callout[data-tone="coral"] {
+  --tone: var(--coral);
+  --tone-t: var(--coral-t);
+  --tone-d: var(--coral-d);
+}
+.callout[data-tone="peach"] {
+  --tone: var(--peach);
+  --tone-t: var(--peach-t);
+  --tone-d: var(--peach-d);
+}
+.callout[data-tone="leaf"] {
+  --tone: var(--leaf);
+  --tone-t: var(--leaf-t);
+  --tone-d: var(--leaf-d);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  color: var(--tone-d);
+}
+
+.title {
+  font-size: 1.05rem;
+}
+
+.ref {
+  margin-left: auto;
+}
+
+.body {
+  min-width: 0;
+}
+.body > * + * {
+  margin-top: 0.8em;
+}
+.body > :is(figure, aside, [data-copyable]) {
+  margin-block: 1em;
+}
+
+/* ── definition: an index card with a hard shadow ───────────────────────── */
+.definition {
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--tone);
+}
+.definition .header {
+  padding-bottom: 0.45rem;
+  border-bottom: 2px dashed var(--tone);
+}
+
+/* ── theorem: ruled top edge, bolder shadow ─────────────────────────────── */
+.theorem {
+  background: var(--surface);
+  border-top: 7px double var(--edge);
+  box-shadow: 5px 5px 0 var(--tone);
+}
+
+/* ── intuition: a speech bubble ──────────────────────────────────────────── */
+.intuition {
+  border-radius: var(--r-l);
+  margin-bottom: 2em;
+}
+.intuition::after {
+  /* a rotated square straddling the bottom edge; only its two lower sides are drawn */
+  content: "";
+  position: absolute;
+  left: 2.1rem;
+  bottom: -0.7rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  background: var(--tone-t);
+  border-right: 2px solid var(--edge);
+  border-bottom: 2px solid var(--edge);
+  border-bottom-right-radius: 5px;
+  transform: rotate(45deg);
+}
+
+/* ── worked example: ruled notebook paper ───────────────────────────────── */
+.example {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(1.7em - 1px),
+    color-mix(in srgb, var(--peach) 28%, transparent) calc(1.7em - 1px),
+    color-mix(in srgb, var(--peach) 28%, transparent) 1.7em
+  );
+  background-position: 0 2.9rem;
+  background-repeat: repeat-y;
+  box-shadow: inset 6px 0 0 var(--tone);
+  padding-left: 1.6rem;
+}
+.example .header {
+  background: var(--surface);
+  margin-inline: -0.2rem;
+  padding-inline: 0.2rem;
+}
+
+/* ── common trap: caution tape ──────────────────────────────────────────── */
+.warning {
+  border-style: dashed;
+  padding-top: 1.35rem;
+}
+.warning::before {
+  content: "";
+  position: absolute;
+  inset: -2px -2px auto -2px;
+  height: 0.6rem;
+  border-radius: var(--r-m) var(--r-m) 0 0;
+  background: repeating-linear-gradient(135deg, var(--sun) 0 10px, var(--edge) 10px 20px);
+  border: 2px solid var(--edge);
+  border-bottom-style: solid;
+}
+
+/* ── deeper insight: a thick spine ──────────────────────────────────────── */
+.insight {
+  border-left: 10px solid var(--tone);
+  background: var(--surface);
+}
+
+/* ── prerequisite: dotted, quiet ────────────────────────────────────────── */
+.prereq {
+  border-style: dotted;
+  border-width: 3px;
+  background: var(--surface);
+}
+
+/* ── beyond the book: a sticky note with a folded corner ─────────────────── */
+.beyond {
+  border: 0;
+  border-radius: 4px;
+  background: var(--sun-t);
+  transform: rotate(-0.5deg);
+  padding-bottom: 1.3rem;
+  filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.16));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+.beyond::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, var(--sun) 50%, transparent 50%);
+  box-shadow: -2px -2px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* ── note: plain ─────────────────────────────────────────────────────────── */
+.note {
+  background: var(--surface);
+  border-color: var(--line);
+  border-left: 6px solid var(--tone);
+}

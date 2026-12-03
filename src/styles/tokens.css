@@ -1,0 +1,192 @@
+/*
+ * Design tokens. Two equally-weighted themes:
+ *   light = "graph-paper lab notebook"   dark = "night desk"
+ * No purple/violet anywhere: accent hues stay between coral (≈5°) and sky (≈200°).
+ *
+ * Theme resolution: <html data-theme="light|dark"> is set by a blocking inline script
+ * (see src/lib/theme.ts). The media query below is the no-JS fallback only.
+ * tests/contrast.test.ts parses this file, so keep variable names + hex values literal.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* paper & surfaces */
+  --paper: #f4fafb;
+  --paper-deep: #e6f3f5;
+  --surface: #ffffff;
+  --surface-2: #f8fcfd;
+  --grid: rgba(200, 200, 200, 0.15);
+  --line: #bcd6dc;
+  --edge: #1d3340;
+
+  /* ink (text) */
+  --ink: #1d3340;
+  --ink-2: #435f6e;
+  --ink-3: #5a7484;
+
+  /* accents */
+  --sun: #ffc73a;
+  --coral: #ff6b5e;
+  --sky: #3fb1f2;
+  --mint: #2ec9a0;
+  --peach: #ff9f5a;
+  --leaf: #6ccb5f;
+
+  /* tints: backgrounds that always carry --ink text */
+  --sun-t: #fff0bf;
+  --coral-t: #ffe1dc;
+  --sky-t: #d8effc;
+  --mint-t: #d2f5ea;
+  --peach-t: #ffe6d3;
+  --leaf-t: #e2f6da;
+
+  /* deep accents: legible as text on paper / surface / tints */
+  --sun-d: #7a5800;
+  --coral-d: #b8321f;
+  --sky-d: #0a68ad;
+  --mint-d: #0a7a5d;
+  --peach-d: #a94f00;
+  --leaf-d: #2f7d27;
+
+  --link: #0a68ad;
+  --link-hover: #084f85;
+  --focus: #0a68ad;
+  --on-accent: #1d3340;
+  /* highlighter swipe: solid in light mode, a soft glow in dark mode so light text stays readable */
+  --mark: var(--sun);
+
+  /* code */
+  --code-bg: #fbfeff;
+  --code-head: #e6f3f5;
+  --code-hl: #fff3c4;
+
+  /* depth */
+  --key-shadow: #1d3340;
+  --shadow-hard: 4px 4px 0 rgba(29, 51, 64, 0.14);
+  --shadow-soft: 0 14px 30px -14px rgba(29, 51, 64, 0.32);
+  --scrim: rgba(29, 51, 64, 0.38);
+
+  /* mascot */
+  --mascot-body: #2ec9a0;
+  --mascot-belly: #8ee6cc;
+  --mascot-line: #1d3340;
+
+  /* type */
+  --font-body: "Fredoka", "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-code: "Comic Shanns Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* geometry */
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 22px;
+  --header-h: 68px;
+  --page-w: 1240px;
+  --prose-w: 68ch;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #0e1a22;
+  --paper-deep: #0a1319;
+  --surface: #12242e;
+  --surface-2: #132835;
+  --grid: rgba(50, 50, 50, 0.15);
+  --line: #2b4653;
+  --edge: #050c10;
+
+  --ink: #e6f1f4;
+  --ink-2: #a8c0ca;
+  --ink-3: #7c97a3;
+
+  --sun: #d7a422;
+  --coral: #ff8b7e;
+  --sky: #62c3f7;
+  --mint: #4fddb4;
+  --peach: #ffac72;
+  --leaf: #8bdb7c;
+
+  --sun-t: #3a3216;
+  --coral-t: #40252a;
+  --sky-t: #14364a;
+  --mint-t: #12392f;
+  --peach-t: #3b2a1c;
+  --leaf-t: #1e3a1b;
+
+  --sun-d: #d7a422;
+  --coral-d: #ff8b7e;
+  --sky-d: #62c3f7;
+  --mint-d: #4fddb4;
+  --peach-d: #ffac72;
+  --leaf-d: #8bdb7c;
+
+  --link: #7dcbf7;
+  --link-hover: #aadcfa;
+  --focus: #7dcbf7;
+  --on-accent: #0e1a22;
+  --mark: color-mix(in srgb, var(--sun) 40%, transparent);
+
+  --code-bg: #0f1f29;
+  --code-head: #1a2f3b;
+  --code-hl: #3a3216;
+
+  --key-shadow: #050c10;
+  --shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  --shadow-soft: 0 14px 30px -14px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(3, 9, 13, 0.62);
+
+  --mascot-body: #4fddb4;
+  --mascot-belly: #a6f0da;
+  --mascot-line: #050c10;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --paper: #0e1a22;
+    --paper-deep: #0a1319;
+    --surface: #12242e;
+    --surface-2: #132835;
+    --grid: rgba(50, 50, 50, 0.15);
+    --line: #2b4653;
+    --edge: #050c10;
+    --ink: #e6f1f4;
+    --ink-2: #a8c0ca;
+    --ink-3: #7c97a3;
+    --sun: #d7a422;
+    --coral: #ff8b7e;
+    --sky: #62c3f7;
+    --mint: #4fddb4;
+    --peach: #ffac72;
+    --leaf: #8bdb7c;
+    --sun-t: #3a3216;
+    --coral-t: #40252a;
+    --sky-t: #14364a;
+    --mint-t: #12392f;
+    --peach-t: #3b2a1c;
+    --leaf-t: #1e3a1b;
+    --sun-d: #d7a422;
+    --coral-d: #ff8b7e;
+    --sky-d: #62c3f7;
+    --mint-d: #4fddb4;
+    --peach-d: #ffac72;
+    --leaf-d: #8bdb7c;
+    --link: #7dcbf7;
+    --link-hover: #aadcfa;
+    --focus: #7dcbf7;
+    --on-accent: #0e1a22;
+    --mark: color-mix(in srgb, var(--sun) 40%, transparent);
+    --code-bg: #0f1f29;
+    --code-head: #1a2f3b;
+    --code-hl: #3a3216;
+    --key-shadow: #050c10;
+    --shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.4);
+    --shadow-soft: 0 14px 30px -14px rgba(0, 0, 0, 0.7);
+    --scrim: rgba(3, 9, 13, 0.62);
+    --mascot-body: #4fddb4;
+    --mascot-belly: #a6f0da;
+    --mascot-line: #050c10;
+  }
+}

@@ -1,0 +1,83 @@
+@layer diagram;
+
+/*
+ * Theme-aware classes for hand-written SVG diagrams. Use them inside <Figure>:
+ *   <svg class="dg" viewBox="0 0 400 200" role="img" aria-label="…">
+ *     <rect class="dg-box dg-sky" … /><text class="dg-text" …>n</text>
+ *     <path class="dg-line" marker-end="url(#dg-arrow)" …/>
+ *   </svg>
+ */
+@layer diagram {
+  .dg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .dg text {
+    font-family: var(--font-body);
+    font-size: 17px;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .dg .dg-mono {
+    font-family: var(--font-code);
+    font-size: 16px;
+  }
+  .dg .dg-small {
+    font-size: 14px;
+    fill: var(--ink-2);
+  }
+  .dg .dg-left {
+    text-anchor: start;
+  }
+  .dg-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dg-dash {
+    stroke-dasharray: 5 5;
+  }
+  .dg-box {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .dg-arrow-head {
+    fill: var(--ink);
+  }
+  .dg-sun {
+    fill: var(--sun-t);
+  }
+  .dg-sky {
+    fill: var(--sky-t);
+  }
+  .dg-mint {
+    fill: var(--mint-t);
+  }
+  .dg-coral {
+    fill: var(--coral-t);
+  }
+  .dg-peach {
+    fill: var(--peach-t);
+  }
+  .dg-leaf {
+    fill: var(--leaf-t);
+  }
+  .dg-solid-sun {
+    fill: var(--sun);
+  }
+  .dg-solid-sky {
+    fill: var(--sky);
+  }
+  .dg-solid-mint {
+    fill: var(--mint);
+  }
+  .dg-solid-coral {
+    fill: var(--coral);
+  }
+}

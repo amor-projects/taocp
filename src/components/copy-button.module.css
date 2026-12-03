@@ -1,0 +1,55 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.5rem;
+  min-height: 2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.08s;
+  white-space: nowrap;
+}
+
+.button:hover {
+  border-color: var(--edge);
+  background: var(--sun-t);
+}
+
+.button:active {
+  transform: scale(0.95);
+}
+
+.button[data-state="copied"] {
+  background: var(--mint-t);
+  border-color: var(--mint);
+}
+
+.button[data-state="failed"] {
+  background: var(--coral-t);
+  border-color: var(--coral);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.iconInner {
+  display: grid;
+  place-items: center;
+}
+
+.iconInner svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}

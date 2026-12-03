@@ -1,0 +1,103 @@
+.hit {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  border-radius: 40%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shadow {
+  fill: #000;
+  opacity: 0.14;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--mascot-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  fill: var(--mascot-body);
+  stroke: var(--mascot-line);
+  stroke-width: 3.5;
+}
+
+.belly {
+  fill: var(--mascot-belly);
+  opacity: 0.75;
+}
+
+.binary {
+  font-family: var(--font-code);
+  font-size: 13px;
+  fill: var(--mascot-line);
+  opacity: 0.75;
+}
+
+.limb {
+  fill: var(--mascot-body);
+  stroke: var(--mascot-line);
+  stroke-width: 3;
+}
+
+.bulb {
+  fill: var(--sun);
+  stroke: var(--mascot-line);
+  stroke-width: 3;
+}
+
+.eyeWhite {
+  fill: #fff;
+  stroke: var(--mascot-line);
+  stroke-width: 2.6;
+}
+
+.pupil {
+  fill: #1d3340;
+}
+
+.glint {
+  fill: #fff;
+}
+
+.cheek {
+  fill: var(--coral);
+  opacity: 0.6;
+}
+
+.mouthOpen {
+  fill: #1d3340;
+  stroke: var(--mascot-line);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.tongue {
+  fill: var(--coral);
+}
+
+.thought {
+  fill: var(--surface);
+  stroke: var(--mascot-line);
+  stroke-width: 2;
+}
+
+.sweat {
+  fill: var(--sky);
+  stroke: var(--mascot-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.zzz {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 18px;
+  fill: var(--ink-2);
+}

@@ -1,0 +1,80 @@
+.stop {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.8rem 1rem 0.9rem 0.8rem;
+  border-radius: var(--r-m);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 0.14s,
+    transform 0.14s;
+}
+
+a.stop:hover {
+  background: var(--accent-t);
+  transform: translateX(4px);
+}
+
+.stop[data-disabled="true"] {
+  opacity: 0.62;
+}
+
+.marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.marker[data-ready="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.marker[data-ready="false"] {
+  border-style: dashed;
+}
+
+.marker[data-done="true"] {
+  background: var(--mint);
+  color: var(--on-accent);
+}
+
+.marker svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.summary {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}

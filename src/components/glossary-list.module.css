@@ -1,0 +1,85 @@
+.search {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 28rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.input {
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+}
+
+.count {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.list {
+  display: grid;
+  gap: 1.1rem;
+  margin: 2rem 0 0;
+}
+
+.entry {
+  padding: 1rem 1.3rem 1.1rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--sun);
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.entry:target {
+  box-shadow: 4px 4px 0 var(--coral);
+  background: var(--coral-t);
+}
+
+.term {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.def {
+  margin: 0.3rem 0 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.def p {
+  margin: 0;
+}
+
+.meta {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+.meta a {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+}
+
+.empty {
+  margin-top: 2rem;
+  color: var(--ink-2);
+}

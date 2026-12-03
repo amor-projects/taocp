@@ -1,0 +1,53 @@
+.tabs {
+  margin-block: 1.5em;
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.3rem 0.4rem 0;
+  overflow-x: auto;
+}
+
+.tab {
+  position: relative;
+  padding: 0.45rem 1.1rem 0.5rem;
+  border: 2px solid var(--edge);
+  border-bottom: 0;
+  border-radius: var(--r-s) var(--r-s) 0 0;
+  background: var(--paper-deep);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  transition: color 0.15s;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--on-accent);
+  /* the selected tab joins the code window below it */
+  margin-bottom: -2px;
+  z-index: 1;
+}
+
+.tab:not([aria-selected="true"]):hover {
+  color: var(--ink);
+  background: var(--sun-t);
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--r-s) - 2px) calc(var(--r-s) - 2px) 0 0;
+  background: var(--sun);
+}
+
+.tabLabel {
+  position: relative;
+}
+
+.panel > :global(figure[data-codeblock]) {
+  margin: 0;
+  border-top-left-radius: 0;
+}

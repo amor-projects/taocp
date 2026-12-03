@@ -1,0 +1,38 @@
+.heading {
+  position: relative;
+}
+
+.anchor {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  margin-left: 0.3em;
+  vertical-align: 0.1em;
+  border-radius: 6px;
+  color: var(--ink-3);
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    color 0.15s;
+}
+
+.anchor svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.anchor:hover {
+  color: var(--link);
+}
+
+.anchor:focus-visible,
+.heading:hover .anchor {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .anchor {
+    opacity: 0.55;
+  }
+}

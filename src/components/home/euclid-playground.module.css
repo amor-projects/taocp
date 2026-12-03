@@ -1,0 +1,148 @@
+.card {
+  position: relative;
+  padding: 1.4rem 1.5rem 1.5rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: 7px 7px 0 var(--sky);
+}
+
+.mascot {
+  position: absolute;
+  top: -3.6rem;
+  right: 1.2rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding-right: 6rem;
+}
+
+.blurb {
+  margin-top: 0.4rem;
+  max-width: 44ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  margin-top: 1rem;
+  padding-bottom: 3px;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-code);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.input {
+  width: 5rem;
+  padding: 0.35rem 0.6rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+  font-family: var(--font-code);
+  font-size: 1.05rem;
+  text-align: center;
+  color: var(--ink);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--coral);
+  background: var(--coral-t);
+}
+
+.warn {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  color: var(--coral-d);
+}
+
+.stage {
+  margin-top: 1rem;
+  padding: 0.6rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--r-m);
+  background: var(--paper);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 3rem;
+  overflow: visible;
+}
+
+.tile {
+  stroke: var(--edge);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.tile[data-fill="sky"] {
+  fill: var(--sky-t);
+}
+.tile[data-fill="mint"] {
+  fill: var(--mint-t);
+}
+.tile[data-fill="sun"] {
+  fill: var(--sun-t);
+}
+.tile[data-fill="peach"] {
+  fill: var(--peach-t);
+}
+.tile[data-fill="coral"] {
+  fill: var(--coral-t);
+}
+.tile[data-fill="final"] {
+  fill: var(--sun);
+}
+
+.tileLabel {
+  fill: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.steps {
+  min-height: 7.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.step {
+  line-height: 1.7;
+}
+
+.step code {
+  font-family: var(--font-code);
+  font-size: 1rem;
+}
+
+.result {
+  margin-top: 0.3rem;
+  font-weight: 500;
+}
+
+.result strong {
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  background: var(--sun);
+  color: var(--on-accent);
+}

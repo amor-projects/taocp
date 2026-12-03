@@ -1,0 +1,49 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 3.5rem;
+  padding: 1rem 1.4rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-l);
+  background: var(--mint-t);
+  box-shadow: 5px 5px 0 var(--mint);
+}
+
+.text {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.line {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.action {
+  position: relative;
+  display: inline-flex;
+  padding-bottom: 3px;
+}
+
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+}
+
+@media (max-width: 520px) {
+  .wrap {
+    flex-direction: column;
+    text-align: center;
+  }
+}

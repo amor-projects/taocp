@@ -1,0 +1,128 @@
+.block {
+  margin-block: 1.5em;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--code-bg);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.65rem 0.35rem 0.85rem;
+  background: var(--code-head);
+  border-bottom: 2px solid var(--edge);
+}
+
+.lang {
+  padding: 0.05rem 0.65rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-code);
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.scroll {
+  overflow: auto;
+  /* soft edge so it's obvious when there's more to the right */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.scroll :global(pre) {
+  margin: 0;
+  padding: 0.95rem 0;
+  background: transparent;
+  font-family: var(--font-code);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  tab-size: 4;
+  font-variant-ligatures: none;
+}
+
+.scroll :global(code) {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  counter-reset: line;
+  font-family: inherit;
+}
+
+.scroll :global(.line) {
+  padding: 0 1.1rem;
+  white-space: pre;
+  min-height: 1.65em;
+}
+
+.scroll :global(.line:empty)::after {
+  content: " ";
+}
+
+.scroll :global(.line[data-highlighted]) {
+  background: var(--code-hl);
+  box-shadow: inset 4px 0 0 var(--sun);
+}
+
+.block[data-lines="on"] .scroll :global(.line)::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.4ch;
+  margin-right: 1.5ch;
+  text-align: right;
+  color: var(--ink-3);
+  user-select: none;
+}
+
+.block[data-wrap="on"] .scroll :global(code) {
+  width: auto;
+}
+
+.block[data-wrap="on"] .scroll :global(.line) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Shiki emits two colors per token as CSS variables; the theme picks one. */
+.scroll :global(.shiki span) {
+  color: var(--shiki-light);
+}
+
+:global([data-theme="dark"]) .scroll :global(.shiki span) {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .scroll :global(.shiki span) {
+    color: var(--shiki-dark);
+  }
+}
+
+.caption {
+  margin: 0;
+  padding: 0.55rem 0.95rem;
+  border-top: 2px dashed var(--line);
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}

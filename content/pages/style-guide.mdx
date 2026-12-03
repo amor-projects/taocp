@@ -1,0 +1,327 @@
+---
+title: Style guide
+summary: Every building block an installment can use, rendered live. Flip the theme and the sound toggle in the header to check both modes.
+---
+
+This page is the living reference for how installments are written. It doubles as a test bench: if something here looks wrong in light or dark mode, it will look wrong everywhere. Hover over the <Term id="algorithm">algorithm</Term> in this sentence, or tap it on a phone, to see a glossary card.
+
+## Typography
+
+Body text is set in Fredoka at a comfortable measure. You can use **bold** for the term being defined, *italics* for emphasis, `inline code` for identifiers like `gcd(m, n)`, and <mark>a highlighter swipe</mark> for the one thing a reader must not miss. Links look like [this one to the glossary](/glossary), and keys look like <kbd>Space</kbd> or <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+
+### Lists and quotes
+
+1. Ordered lists keep the numbers in sky blue.
+2. Unordered lists use coral bullets.
+   - They nest cleanly.
+   - Without losing the rhythm.
+3. Quotes are for short remarks worth setting apart:
+
+> A good worked example does the job of a page of explanation.
+
+#### A fourth-level heading
+
+Fourth-level headings are quieter. Use them for labelled sub-steps inside a section.
+
+### Tables
+
+| Component | Where it renders | Needs JavaScript |
+| --- | --- | --- |
+| Math | Server, to SVG | No |
+| Code | Server, to HTML | No |
+| Stepper | Browser | Yes |
+| Flashcards | Browser | Yes |
+
+---
+
+## Math
+
+Inline math sits on the text baseline: Euclid's identity is $\gcd(m,n)=\gcd(n,\,m \bmod n)$, and Stirling's approximation says $n! \approx \sqrt{2\pi n}\,(n/e)^n$. Knuth's notation works too: $\floor{x}$ is the floor, and $\fall{n}{k}$ is the falling factorial.
+
+Display math gets its own block with a **Copy LaTeX** button. The font is CMU Concrete for text and Euler for letters, the look of *Concrete Mathematics*.
+
+$$
+\sum_{k=0}^{n}\binom{n}{k}x^k=(1+x)^n,\qquad
+\binom{n}{k}=\frac{n!}{k!\,(n-k)!}
+$$
+
+Aligned derivations:
+
+$$
+\begin{aligned}
+F_{n+2} &= F_{n+1}+F_n,\\
+F_n &= \frac{\phi^n-\hat\phi^{\,n}}{\sqrt5},\qquad \phi=\frac{1+\sqrt5}{2},\ \hat\phi=\frac{1-\sqrt5}{2}
+\end{aligned}
+$$
+
+And something taller, to check spacing:
+
+$$
+H_n=\sum_{k=1}^{n}\frac1k=\ln n+\gamma+\frac{1}{2n}-\frac{1}{12n^2}+O\!\left(\frac1{n^4}\right)
+$$
+
+## Code
+
+Fenced code is highlighted at build time, with line numbers, optional titles, highlighted lines and a copy button. Here is Euclid's algorithm in modern C++:
+
+```cpp title="gcd.cpp" {4-6}
+#include <cstdint>
+
+constexpr std::uint64_t gcd(std::uint64_t m, std::uint64_t n) noexcept {
+    while (n != 0) {
+        const auto r = m % n;
+        m = n;
+        n = r;
+    }
+    return m;
+}
+
+static_assert(gcd(544, 119) == 17);
+```
+
+And the same idea in MMIX assembly, with the custom MMIXAL grammar:
+
+```mmix title="gcd.mms" caption="A syntax demo for the style guide; it has not yet been assembled and run."
+% Euclid's algorithm on m = 544, n = 119
+m       IS    $0
+n       IS    $1
+r       IS    $2
+        LOC   #100
+Main    SET   m,544
+        SET   n,119
+Loop    BZ    n,Done      % finished when n = 0
+        DIV   r,m,n       % the remainder lands in special register rR
+        GET   r,rR        % r = m mod n
+        SET   m,n
+        SET   n,r
+        JMP   Loop
+Done    TRAP  0,Halt,0    % the answer is in m
+```
+
+Use tabs when the same algorithm appears in both languages:
+
+<CodeTabs>
+<Tab label="MMIX">
+
+```mmix nolines
+Loop    BZ    n,Done
+        DIV   r,m,n
+        GET   r,rR
+        SET   m,n
+        SET   n,r
+        JMP   Loop
+```
+
+</Tab>
+<Tab label="C++">
+
+```cpp nolines
+while (n != 0) {
+    const auto r = m % n;
+    m = n;
+    n = r;
+}
+```
+
+</Tab>
+</CodeTabs>
+
+Long lines scroll, or wrap on request:
+
+```text wrap title="notes.txt"
+When a line is too long for the column, the block scrolls sideways by default; adding the word wrap after the language makes it wrap instead, which is handy for prose-like output.
+```
+
+## Callouts
+
+Each kind of callout has its own shape, so a reader can tell a definition from a trap at a glance. Add `p="1-9"` to show where in the book something comes from.
+
+<Callout type="definition" title="Algorithm" p="1-9">
+A finite set of rules that gives a sequence of operations for solving a specific type of problem, with five features: finiteness, definiteness, input, output and effectiveness.
+</Callout>
+
+<Callout type="theorem" title="Euclid's identity">
+For integers $m$ and $n$ with $n > 0$, write $m = qn + r$ with $0 \le r < n$. Then $\gcd(m,n)=\gcd(n,r)$.
+</Callout>
+
+<Callout type="intuition">
+Imagine tiling a rectangle with the biggest squares that fit. Whatever size tiles the whole rectangle must also tile the leftover strip, so the leftover strip has the same answer.
+</Callout>
+
+<Callout type="example" title="gcd(1071, 462)">
+Divide, keep the remainder, shift down, repeat: $1071 = 2\cdot 462 + 147$, then $462 = 3\cdot 147 + 21$, then $147 = 7\cdot 21 + 0$. The answer is $21$.
+</Callout>
+
+<Callout type="warning">
+The remainder $m \bmod n$ is not the same as the quotient $\floor{m/n}$. Mixing them up is the classic way to break Euclid's algorithm.
+</Callout>
+
+<Callout type="insight">
+Every correctness proof for a loop is secretly an induction: the loop invariant is the statement, and one pass of the loop is the inductive step.
+</Callout>
+
+<Callout type="prereq" title="Remainders">
+You need to be comfortable with integer division with remainder: for $n > 0$, every integer $m$ is $qn + r$ for exactly one quotient $q$ and remainder $r$ with $0 \le r < n$.
+</Callout>
+
+<Callout type="beyond">
+Anything that isn't Knuth's own content, such as an extra analogy or a C++ translation, goes in a sticky note like this one.
+</Callout>
+
+<Callout type="note">
+A plain note for asides that don't deserve more drama.
+</Callout>
+
+## Book references and glossary terms
+
+Chips point back to the printed book: <BookRef sec="1.2.1" p="11-20" />. Hover the page chip to see the matching PDF pages. A glossary reference looks like <Term id="euclids-algorithm">Euclid's algorithm</Term> or <Term id="mathematical-induction">induction</Term>.
+
+## Diagrams
+
+Diagrams are hand-written SVG using the theme-aware classes in `diagram.css`, so they follow light and dark mode automatically.
+
+<Figure caption="Euclid's algorithm as a flowchart. The loop runs until the remainder is zero.">
+<svg className="dg" viewBox="0 0 600 270" role="img" aria-label="Flowchart: divide m by n to get remainder r; if r is zero the answer is n; otherwise set m to n and n to r, and repeat.">
+  <defs>
+    <marker id="dg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" className="dg-arrow-head" />
+    </marker>
+  </defs>
+  <rect className="dg-box dg-sky" x="130" y="10" width="280" height="46" rx="12" />
+  <text x="270" y="33">divide m by n, get remainder r</text>
+  <path className="dg-box dg-sun" d="M270 76 L370 120 L270 164 L170 120 Z" />
+  <text x="270" y="120">r = 0 ?</text>
+  <rect className="dg-box dg-peach" x="130" y="190" width="280" height="46" rx="12" />
+  <text x="270" y="213">set m to n, then n to r</text>
+  <rect className="dg-box dg-mint" x="440" y="98" width="130" height="44" rx="22" />
+  <text x="505" y="120">answer: n</text>
+  <path className="dg-line" d="M270 56 L270 76" markerEnd="url(#dg-arrow)" />
+  <path className="dg-line" d="M370 120 L440 120" markerEnd="url(#dg-arrow)" />
+  <path className="dg-line" d="M270 164 L270 190" markerEnd="url(#dg-arrow)" />
+  <path className="dg-line" d="M130 213 L70 213 L70 33 L130 33" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="405" y="106">yes</text>
+  <text className="dg-small" x="290" y="178">no</text>
+</svg>
+</Figure>
+
+## Step-through traces
+
+A stepper walks through an execution one step at a time. Use the buttons, the dots, or the arrow keys, or press play.
+
+<Stepper title="Euclid's algorithm on 1071 and 462">
+<Step title="Start with the pair">
+
+We have $m = 1071$ and $n = 462$. Both are positive, so the algorithm applies.
+
+| m | n | r |
+| --- | --- | --- |
+| 1071 | 462 | not yet |
+
+</Step>
+<Step title="First division">
+
+Divide $m$ by $n$: $1071 = 2 \cdot 462 + 147$. The remainder is $r = 147$, which is not zero, so we reduce: the new pair is $(462, 147)$.
+
+| m | n | r |
+| --- | --- | --- |
+| 462 | 147 | 147 |
+
+</Step>
+<Step title="Second division">
+
+Now $462 = 3 \cdot 147 + 21$. The remainder is $21$, so the new pair is $(147, 21)$.
+
+| m | n | r |
+| --- | --- | --- |
+| 147 | 21 | 21 |
+
+</Step>
+<Step title="Third division: finished">
+
+Finally $147 = 7 \cdot 21 + 0$. The remainder is zero, so the answer is the current $n$: $\gcd(1071, 462) = 21$.
+
+</Step>
+</Stepper>
+
+## Exercises
+
+Exercises carry the book's 00–50 difficulty scale, say what they test, and keep hints and solutions folded away until asked for.
+
+<Exercise n="1" rating="10" tests="running the algorithm by hand">
+
+Use Euclid's algorithm to compute $\gcd(1071, 462)$, and count how many divisions it takes.
+
+<Hint>
+
+Each step replaces the pair $(m, n)$ by $(n,\ m \bmod n)$. Stop when the second number becomes $0$.
+
+</Hint>
+
+<Solution>
+
+$1071 = 2\cdot 462 + 147$, then $462 = 3\cdot 147 + 21$, then $147 = 7\cdot 21 + 0$. That is **three divisions**, and the answer is $\gcd(1071,462)=21$.
+
+</Solution>
+</Exercise>
+
+<Exercise n="2" rating="M20" tests="why one step of the algorithm is safe">
+
+Show that if $m = qn + r$, then $\gcd(m,n)=\gcd(n,r)$.
+
+<Hint>
+
+Show that the two pairs have exactly the same set of common divisors.
+
+</Hint>
+
+<Solution>
+
+Let $d$ divide both $m$ and $n$. Then $d$ divides $r = m - qn$, so $d$ is a common divisor of $n$ and $r$. Conversely, let $d$ divide both $n$ and $r$. Then $d$ divides $m = qn + r$, so $d$ is a common divisor of $m$ and $n$.
+
+The two pairs therefore have identical sets of common divisors, so their greatest elements agree: $\gcd(m,n)=\gcd(n,r)$.
+
+</Solution>
+</Exercise>
+
+## Flashcards
+
+Active recall: tap a card to flip it, then mark whether you knew it.
+
+<Flashcards>
+<Card>
+<Front>
+
+Which **five features** does Knuth require of an algorithm?
+
+</Front>
+<Back>
+
+Finiteness, definiteness, input, output and effectiveness.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+In Euclid's algorithm, what pair replaces $(m, n)$ at each step?
+
+</Front>
+<Back>
+
+The pair $(n,\ m \bmod n)$. The algorithm stops when the second number is $0$; the first is then the answer.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+What does $\binom{n}{k}$ count?
+
+</Front>
+<Back>
+
+The number of ways to choose $k$ items from $n$ distinct items, ignoring order.
+
+</Back>
+</Card>
+</Flashcards>

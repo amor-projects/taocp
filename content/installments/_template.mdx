@@ -1,0 +1,68 @@
+---
+title: The installment title
+installment: 1
+summary: One sentence that says what the reader will be able to do afterwards.
+updated: 2026-12-02
+---
+
+{/*
+  Files starting with an underscore are templates and are never published.
+  To start an installment: copy this file to content/installments/<slug>.mdx, where <slug>
+  is the one listed in src/lib/roadmap.ts, and set `installment` to that entry's number.
+
+  Components available without importing (see /style-guide for every one rendered live):
+    <Callout type="definition|theorem|intuition|example|warning|insight|prereq|beyond|note" title="…" p="11-20">
+    <CodeTabs><Tab label="MMIX">…fenced code…</Tab><Tab label="C++">…</Tab></CodeTabs>
+    <Stepper title="…"><Step title="…">…</Step></Stepper>
+    <Exercise n="1" rating="M20" tests="…"> … <Hint>…</Hint> <Solution>…</Solution> </Exercise>
+    <Flashcards><Card><Front>…</Front><Back>…</Back></Card></Flashcards>
+    <Term id="glossary-id">text</Term>      (add the entry to src/content/glossary.ts first)
+    <BookRef sec="1.2.1" p="11-20" />       (printed page numbers)
+    <Figure caption="…"><svg className="dg" …/></Figure>
+
+  Math: $inline$ and $$display$$. Escape a literal dollar sign as \$.
+  Numbered equations: \tag is not supported (labels would be placed off-screen); write \qquad (1) instead.
+  Keep inline math short: it never wraps. Put long formulas in a $$display$$ block.
+  Code fences: ```cpp title="x.cpp" {2,4-5} nolines wrap   (languages: cpp, c, mmix, bash, json, text)
+  Keep code ASCII-only: the code font has no Greek letters or math symbols.
+  Do not use { or < in plain prose (MDX treats them as code); put them in `backticks` or in math.
+*/}
+
+## Chapter overview
+
+What this installment is about, why it exists, and what you'll be able to do after it.
+
+## Conceptual foundations
+
+<Callout type="intuition">
+The mental model first.
+</Callout>
+
+## Detailed teaching
+
+## Worked examples
+
+## Connections and deeper insights
+
+## Common misconceptions
+
+## Summary and mental models
+
+## Exercises
+
+## Active recall
+
+<Flashcards>
+<Card>
+<Front>
+
+A question.
+
+</Front>
+<Back>
+
+Its answer.
+
+</Back>
+</Card>
+</Flashcards>

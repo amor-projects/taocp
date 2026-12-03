@@ -1,0 +1,89 @@
+.hero {
+  padding: 4.5rem 0 3rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 33rem);
+  align-items: center;
+  gap: 3.5rem 3rem;
+}
+
+.copy > *,
+.demo {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.kicker {
+  display: inline-block;
+  padding: 0.15rem 0.9rem;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 0.98rem;
+  transform: rotate(-1.5deg);
+}
+
+.title {
+  margin-top: 1.1rem;
+  display: block;
+  line-height: 1.04;
+}
+
+.pre {
+  display: block;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.main {
+  font-size: clamp(2.8rem, 1.6rem + 5vw, 5.4rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  /* a highlighter swipe behind each line of words, like marking up the book */
+  background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 90%, transparent 90%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.06em;
+}
+
+.lede {
+  margin-top: 1.4rem;
+  max-width: 34rem;
+  font-size: 1.3rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 1.8rem;
+  padding-bottom: 3px;
+}
+
+.demo {
+  padding-top: 3.2rem;
+}
+
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    padding-top: 2.5rem;
+  }
+}

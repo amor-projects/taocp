@@ -1,0 +1,101 @@
+.section {
+  padding-top: 3rem;
+}
+
+.heading {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.intro {
+  margin-top: 0.5rem;
+  max-width: 54ch;
+  color: var(--ink-2);
+  font-size: 1.12rem;
+}
+
+.waves {
+  display: grid;
+  gap: 2.4rem;
+  margin-top: 2.2rem;
+}
+
+.wave {
+  --accent: var(--sun);
+  --accent-t: var(--sun-t);
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 1rem 2.4rem;
+  align-items: start;
+}
+.wave[data-accent="sky"] {
+  --accent: var(--sky);
+  --accent-t: var(--sky-t);
+}
+.wave[data-accent="mint"] {
+  --accent: var(--mint);
+  --accent-t: var(--mint-t);
+}
+.wave[data-accent="peach"] {
+  --accent: var(--peach);
+  --accent-t: var(--peach-t);
+}
+.wave[data-accent="coral"] {
+  --accent: var(--coral);
+  --accent-t: var(--coral-t);
+}
+.wave[data-accent="leaf"] {
+  --accent: var(--leaf);
+  --accent-t: var(--leaf-t);
+}
+
+.waveHead {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+}
+
+.waveTitle {
+  display: inline-block;
+  padding: 0.25rem 1rem;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.2rem;
+  font-weight: 600;
+  box-shadow: 0 3px 0 var(--key-shadow);
+}
+
+.waveBlurb {
+  margin-top: 0.7rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the rail the markers sit on */
+.list::before {
+  content: "";
+  position: absolute;
+  left: calc(0.8rem + 1.3rem - 1.5px);
+  top: 1.6rem;
+  bottom: 1.6rem;
+  border-left: 3px dotted var(--accent);
+}
+
+@media (max-width: 860px) {
+  .wave {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .waveHead {
+    position: static;
+  }
+}

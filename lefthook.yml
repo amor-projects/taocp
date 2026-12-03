@@ -1,0 +1,23 @@
+# Git hooks (installed by `pnpm install` inside a git checkout; see scripts/prepare.mjs).
+# Skip once with:  LEFTHOOK=0 git commit ...
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: biome (format + lint staged files)
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,json,jsonc,css}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+    - name: typecheck
+      glob: "*.{ts,tsx}"
+      run: pnpm typecheck
+
+commit-msg:
+  jobs:
+    - name: conventional commit message
+      run: node scripts/check-commit-msg.mjs {1}
+
+pre-push:
+  jobs:
+    - name: unit tests
+      run: pnpm test

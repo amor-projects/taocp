@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "biomejs.biome",
+    "unifiedjs.vscode-mdx",
+    "vitest.explorer",
+    "editorconfig.editorconfig",
+    "clinyong.vscode-css-modules"
+  ],
+  "unwantedRecommendations": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+}

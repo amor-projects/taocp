@@ -1,0 +1,62 @@
+{
+  "name": "taocp-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Art of Computer Programming: A Playful Companion. A study site for Knuth's Volume 1, built with Next.js and MDX.",
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "prepare": "node scripts/prepare.mjs"
+  },
+  "dependencies": {
+    "@mathjax/mathjax-concrete-euler-font": "file:./vendor/mathjax-concrete-euler-font",
+    "@mathjax/src": "4.1.3",
+    "@mdx-js/mdx": "3.1.1",
+    "button-sounds": "1.0.0",
+    "gray-matter": "4.0.3",
+    "hast-util-to-string": "^3.0.1",
+    "motion": "14.14.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rehype-slug": "6.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "server-only": "^0.0.1",
+    "shiki": "4.6.0",
+    "unist-util-visit": "5.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@testing-library/dom": "latest",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "latest",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/mdx": "latest",
+    "@types/node": "^22",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "latest",
+    "@types/unist": "^3.0.3",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "lefthook": "2.2.4",
+    "typescript": "6.0.3",
+    "unified": "^11.0.5",
+    "vitest": "5.1.2"
+  }
+}

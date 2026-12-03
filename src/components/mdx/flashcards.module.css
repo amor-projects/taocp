@@ -1,0 +1,130 @@
+.deck {
+  margin-block: 1.8em;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-l);
+  background: var(--mint-t);
+  box-shadow: 5px 5px 0 var(--mint);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.bar {
+  width: 6rem;
+  height: 0.7rem;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  transition: width 0.3s;
+}
+
+.cardButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  perspective: 1200px;
+}
+
+.card {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 11rem;
+  padding: 1rem 1.3rem 1.1rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face[data-side="back"] {
+  transform: rotateY(180deg);
+  background: var(--sun-t);
+}
+
+.faceLabel {
+  align-self: flex-start;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.faceBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  font-size: 1.12rem;
+  line-height: 1.55;
+}
+
+.faceBody > * {
+  margin: 0;
+}
+
+.hint {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+.hint svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 3px;
+}
