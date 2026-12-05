@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { euclidSteps, euclidTiles } from "@/lib/euclid";
+import { nextMascotPrompt } from "@/lib/mascot-prompts";
 import { Bitsy } from "../bitsy";
 import { Icons } from "../icons";
 import styles from "./euclid-playground.module.css";
@@ -22,6 +23,8 @@ export function EuclidPlayground() {
   const [nText, setNText] = useState("119");
   const [run, setRun] = useState(0);
   const [shown, setShown] = useState(0);
+  const [mascotMessage, setMascotMessage] = useState("Tap Bitsy for an algorithmic insight.");
+  const previousMascotPrompt = useRef<string | undefined>(undefined);
   const reduce = useReducedMotion();
   const idM = useId();
   const idN = useId();
@@ -73,7 +76,30 @@ export function EuclidPlayground() {
   return (
     <section className={styles.card} aria-labelledby={`${idM}-title`}>
       <div className={styles.mascot}>
-        <Bitsy size={104} mood={done ? "happy" : "think"} look interactive />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={mascotMessage}
+            className={styles.mascotBubble}
+            role="status"
+            initial={{ opacity: 0, y: 6, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.96 }}
+          >
+            {mascotMessage}
+          </motion.p>
+        </AnimatePresence>
+        <Bitsy
+          size={104}
+          mood={done ? "happy" : "think"}
+          look
+          interactive
+          interactionLabel="Ask Bitsy for an algorithmic insight or a laugh"
+          onInteract={() => {
+            const prompt = nextMascotPrompt(previousMascotPrompt.current);
+            previousMascotPrompt.current = prompt.text;
+            setMascotMessage(prompt.text);
+          }}
+        />
       </div>
       <h2 className={styles.title} id={`${idM}-title`}>
         Euclid's algorithm, drawn

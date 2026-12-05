@@ -8,10 +8,11 @@ import {
   useSpring,
 } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
+import type { MascotMood } from "@/lib/mascot-bus";
 import styles from "./bitsy.module.css";
 import { useSound } from "./sound-provider";
 
-export type Mood = "idle" | "happy" | "think" | "wave" | "oops" | "sleepy";
+export type Mood = MascotMood;
 
 interface BitsyProps {
   /** Rendered width in px; the height follows the artwork's proportions. */
@@ -19,10 +20,16 @@ interface BitsyProps {
   mood?: Mood;
   /** Hops (and plays a sound) when pressed. */
   interactive?: boolean;
+  /** Trigger an externally requested hop, such as a study milestone. */
+  hop?: number;
   /** Pupils follow the pointer. */
   look?: boolean;
   /** Float gently up and down. */
   float?: boolean;
+  /** Called after an interactive mascot is pressed. */
+  onInteract?: () => void;
+  /** Accessible label for the interactive button. */
+  interactionLabel?: string;
   className?: string;
   /** Accessible name. Pass "" to mark the mascot as decorative. */
   label?: string;
@@ -39,8 +46,11 @@ export function Bitsy({
   size = 120,
   mood = "idle",
   interactive = false,
+  hop: externalHop = 0,
   look = false,
   float = true,
+  onInteract,
+  interactionLabel = "Pet Bitsy",
   className,
   label = "Bitsy, the companion's mascot",
 }: BitsyProps) {
@@ -49,9 +59,21 @@ export function Bitsy({
   const controls = useAnimationControls();
   const { play } = useSound();
   const id = useId();
+  const cheerTimer = useRef<number | undefined>(undefined);
   const [blink, setBlink] = useState(false);
   const [cheer, setCheer] = useState(false);
   const shownMood: Mood = cheer ? "happy" : mood;
+
+  useEffect(() => () => window.clearTimeout(cheerTimer.current), []);
+
+  useEffect(() => {
+    if (!externalHop || reduce) return;
+    void controls.start({
+      y: [0, -22, 0],
+      scaleY: [1, 1.07, 0.92, 1],
+      transition: { duration: 0.55, ease: "easeOut" },
+    });
+  }, [controls, externalHop, reduce]);
 
   // Random blinking.
   useEffect(() => {
@@ -96,11 +118,13 @@ export function Bitsy({
   const eyesClosed = shownMood === "sleepy";
   const smiling = shownMood === "happy";
 
-  const hop = () => {
+  const handlePress = () => {
     if (!interactive) return;
     play("success");
     setCheer(true);
-    window.setTimeout(() => setCheer(false), 1100);
+    window.clearTimeout(cheerTimer.current);
+    cheerTimer.current = window.setTimeout(() => setCheer(false), 1100);
+    onInteract?.();
     if (!reduce) {
       void controls.start({
         y: [0, -22, 0],
@@ -252,9 +276,9 @@ export function Bitsy({
     <button
       type="button"
       className={styles.hit}
-      onClick={hop}
+      onClick={handlePress}
       data-sound="off"
-      aria-label="Pet Bitsy"
+      aria-label={interactionLabel}
     >
       {body}
     </button>

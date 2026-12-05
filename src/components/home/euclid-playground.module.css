@@ -13,6 +13,21 @@
   right: 1.2rem;
 }
 
+.mascotBubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.4rem);
+  z-index: 1;
+  width: min(18rem, 72vw);
+  padding: 0.55rem 0.8rem;
+  border: 2px solid var(--edge);
+  border-radius: 16px 16px 4px 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
 .title {
   font-size: 1.5rem;
   font-weight: 600;

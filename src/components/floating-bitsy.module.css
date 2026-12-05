@@ -1,0 +1,51 @@
+.floating {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  justify-items: end;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.floating > :global(button) {
+  width: 5rem;
+  height: 5.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 40%;
+  filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.12));
+  pointer-events: auto;
+}
+
+.mascot {
+  width: 100%;
+  height: auto;
+}
+
+.bubble {
+  max-width: min(18rem, 72vw);
+  padding: 0.6rem 0.9rem;
+  border: 2px solid var(--edge);
+  border-radius: 18px 18px 4px 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+  .floating > :global(button) {
+    width: 4rem;
+    height: 4.5rem;
+  }
+}
+
+@media print {
+  .floating {
+    display: none;
+  }
+}

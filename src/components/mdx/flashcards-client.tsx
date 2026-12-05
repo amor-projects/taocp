@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
+import { emitMascot } from "@/lib/mascot-bus";
 import { Icons } from "../icons";
 import { useSound } from "../sound-provider";
 import styles from "./flashcards.module.css";
@@ -44,8 +45,19 @@ export function FlashcardsClient({ cards }: FlashcardsClientProps) {
 
   const judge = (verdict: Verdict) => {
     if (!card) return;
-    setVerdicts((value) => ({ ...value, [card.id]: verdict }));
+    const nextVerdicts = { ...verdicts, [card.id]: verdict };
+    setVerdicts(nextVerdicts);
     if (verdict === "know") play("success");
+    if (
+      Object.keys(nextVerdicts).length === cards.length &&
+      Object.values(nextVerdicts).every((value) => value === "know")
+    ) {
+      emitMascot({
+        mood: "happy",
+        say: "Whole deck mastered. Your memory is getting stronger!",
+        ms: 3200,
+      });
+    }
     if (position < cards.length - 1) move(1);
     else setFlipped(false);
   };

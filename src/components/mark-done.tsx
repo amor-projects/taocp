@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState, useSyncExternalStore } from "react";
+import { emitMascot } from "@/lib/mascot-bus";
 import {
   getProgressSnapshot,
   getServerProgressSnapshot,
@@ -38,6 +39,7 @@ export function MarkDone({ slug }: { slug: string }) {
     if (next) {
       play("success");
       setBurst((value) => value + 1);
+      emitMascot({ mood: "happy", say: "Another installment mastered. Nicely done!", ms: 2600 });
     } else {
       play("off");
     }
