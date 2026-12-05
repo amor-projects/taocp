@@ -1,0 +1,1404 @@
+---
+title: What is an algorithm?
+installment: 1
+summary: Euclid's algorithm, the five properties that make a procedure an algorithm, how to read the book's notation, and the precise mathematical definition Knuth gives at the end.
+updated: 2026-12-04
+---
+
+## Chapter overview
+
+This installment covers the whole first section of the book <BookRef sec="1.1" p="1-9" /> and the reading advice at the front of the book. It is only nine pages long, and everything else in the volume stands on it. It asks the question the whole subject depends on, *what exactly is an <Term id="algorithm">algorithm</Term>?*, and answers it three times, each time more precisely:
+
+1. **By example.** Euclid's algorithm, written in the notation that every algorithm in the book will use.
+2. **By five properties.** Finiteness, definiteness, input, output and effectiveness.
+3. **By mathematics.** A *<Term id="computational-method">computational method</Term>* is a quadruple $(Q, I, \Omega, f)$, and an algorithm is one that always stops.
+
+Along the way it plants two ideas that never go away: you only understand an algorithm once you have *run it by hand*, and a good algorithm is not just correct but *cheap*, which makes the cost something you can analyse.
+
+<Callout type="intuition">
+An algorithm is a set of instructions so precise that someone who understands nothing about the problem can still follow them and get the right answer.
+
+**Where the analogy stops:** that someone is not completely helpless. They can do the basic operations the instructions rely on (here: divide one whole number by another). The whole job of the five properties below is to pin down *which* operations are fair to rely on, and what else the instructions must guarantee.
+</Callout>
+
+### What you will be able to do afterwards
+
+- Read and write algorithms in Knuth's step-by-step notation, including the replacement arrow and the flow chart.
+- Trace Algorithm E by hand on any pair of positive integers, and explain what each step does.
+- State the five properties of an algorithm, say how Algorithm E satisfies each one, and recognise procedures that fail one.
+- Prove that Algorithm E stops, and prove that its answer is correct.
+- Say what "analysing" an algorithm means, and see the first result of that kind: the average number of passes of Euclid's algorithm.
+- State the formal definition of a computational method, and run Algorithm E as a formal sequence of states.
+- Run Euclid's algorithm as an MMIX program and as modern C++, and count its cost.
+
+### Prerequisites
+
+<Callout type="prereq" title="Division with remainder">
+For a positive integer $n$ and any integer $m \ge 0$ there is exactly one pair $(q, r)$ with $m = qn + r$ and $0 \le r < n$. We call $q$ the quotient and $r$ the remainder, and write $r = m \bmod n$. For example, $1071 = 2 \cdot 462 + 147$, so $1071 \bmod 462 = 147$. This is essential: it is the one arithmetic operation Algorithm E needs.
+</Callout>
+
+<Callout type="prereq" title="Sets and functions (only for the last part)">
+A **set** is a collection of objects; $A \subseteq B$ means every member of $A$ is a member of $B$. A **function** $f : Q \to Q$ assigns to each element $q$ of $Q$ exactly one element $f(q)$ of $Q$. That is all the set theory the formal definition needs. It is supplementary: the first four parts of this installment do not use it.
+</Callout>
+
+### Roadmap
+
+The installment moves from concrete to abstract. First the history of the word and Algorithm E itself; then the notation and a traced example; then the five properties, with proofs; then cost and analysis; then Euclid in MMIX and C++; and finally the formal definition, which turns "algorithm" into a mathematical object you can reason about. Exercises and flashcards close it.
+
+## Before you start: reading the book well
+
+Knuth opens the volume with a joke that is also good advice: a "Procedure for Reading This Set of Books", written as an algorithm in the very style of Algorithm E (printed pages xiii–xiv, in the front matter; those pages use roman numerals, and the PDF page is the printed number plus 2). Its practical content is worth knowing:
+
+- Chapters 1 and 2 are essential. Even if a topic doesn't interest you, you should at least skim the notation and the machine sections.
+- A section whose number carries a star (&#9733;) is optional on a first reading. This companion flags those too.
+- If the mathematics is heavy, learn the **results** (usually stated near the start of a section, or in slanted type at the end of the hard part) and skip the derivations.
+- Work the recommended exercises, then check the answers, which are in the back of the book (printed p. 466 onward for Chapters 1 and 2). Knuth adds that it is usually reasonable to read the answer to exercise $n$ before working on exercise $n+1$, so working and checking tend to happen together.
+
+The exercises carry difficulty ratings, explained in the "Notes on the Exercises" (printed pp. xv–xvii). This companion uses the same scale for its own exercises, so it is worth learning:
+
+| Rating | What it means (in our words) |
+| --- | --- |
+| 00 | Immediate: you can do it in your head if you understood the text. |
+| 10 | Simple: about a minute, perhaps with pencil and paper. |
+| 20 | Average: tests basic understanding; fifteen or twenty minutes. |
+| 30 | Moderately hard: possibly a couple of hours. |
+| 40 | A substantial problem, the size of a term project. |
+| 50 | Unsolved when the book was written. |
+
+Numbers in between interpolate (17 is a bit easier than average). A leading **M** means the exercise is more mathematical than someone who only wants to program the algorithms needs. **HM** means it genuinely needs calculus or other higher mathematics (which does not necessarily make it hard). In the book, a marked arrowhead means "especially instructive": we flag those as recommended below. Knuth's own advice: at least *try* everything rated 10 or less.
+
+## A word with a history
+
+The word "algorithm" is stranger than it looks. It is not a scrambled "logarithm". It descends from the name of a Persian textbook author, al-Khwarizmi (about the year 825), whose book on solving equations also gave us the word "algebra" <BookRef p="1-2" />. The older word *algorism* meant doing arithmetic with Arabic numerals; over the centuries, as people forgot where it came from, it drifted into "algorithm", partly through confusion with the Greek root of "arithmetic". By 1950 the word was most often attached to one specific procedure: **Euclid's algorithm**, a method for finding the greatest common divisor of two numbers, from Book 7 of Euclid's *Elements* <BookRef p="2" />.
+
+That history is a good clue to what the word means: it started as "a way of calculating", and a famous way of calculating is where it found its modern sense.
+
+## Algorithm E: Euclid's algorithm
+
+Here is the algorithm, in the book's style <BookRef p="2" />. We have kept the book's name (**Algorithm E**) and its step labels (E1, E2, E3) so that you can read the original alongside this page.
+
+<Callout type="definition" title="Algorithm E (Euclid's algorithm)" p="2">
+**Given** two positive integers $m$ and $n$, **find** their <Term id="gcd">greatest common divisor</Term>: the largest positive integer that divides both of them with no remainder.
+
+**E1. [Find remainder.]** Divide $m$ by $n$, and let $r$ be the remainder. (So $0 \le r < n$.)
+
+**E2. [Is it zero?]** If $r = 0$, stop. The answer is $n$.
+
+**E3. [Reduce.]** Set $m \leftarrow n$ and $n \leftarrow r$, and go back to step E1.
+</Callout>
+
+Euclid himself did not write it like this; the format is the book's, and it is the format of every algorithm in the volume.
+
+### The idea in one picture
+
+Why should this work? Think of a rectangle $m$ wide and $n$ tall, and try to tile it completely with identical squares. The *largest* square that works has side $\gcd(m, n)$. Step E1 cuts off as many $n \times n$ squares as fit; what is left is a thinner rectangle, $r$ wide and $n$ tall. Any square that tiles the whole rectangle must also tile the leftover strip, so the strip has the same answer. E3 simply says: now do the same problem on the strip. Eventually nothing is left over, and the last squares are the answer.
+
+<Figure caption="Algorithm E on m = 1071 and n = 462, drawn as tiles. Each pass cuts away the biggest squares that fit: 1071 = 2 · 462 + 147, then 462 = 3 · 147 + 21, then 147 = 7 · 21 + 0. The final squares, with side 21, are the greatest common divisor.">
+<svg className="dg" viewBox="-8 -8 1087 524" role="img" aria-label="A 1071 by 462 rectangle cut into two squares of side 462, then three squares of side 147, then seven squares of side 21. The smallest squares have side 21, which is the greatest common divisor.">
+  <rect className="dg-box dg-sky" x="0" y="0" width="462" height="462" strokeWidth="4" />
+  <text x="231" y="231" fontSize="102">462</text>
+  <rect className="dg-box dg-sky" x="462" y="0" width="462" height="462" strokeWidth="4" />
+  <text x="693" y="231" fontSize="102">462</text>
+  <rect className="dg-box dg-mint" x="924" y="0" width="147" height="147" strokeWidth="4" />
+  <text x="997.5" y="73.5" fontSize="32">147</text>
+  <rect className="dg-box dg-mint" x="924" y="147" width="147" height="147" strokeWidth="4" />
+  <text x="997.5" y="220.5" fontSize="32">147</text>
+  <rect className="dg-box dg-mint" x="924" y="294" width="147" height="147" strokeWidth="4" />
+  <text x="997.5" y="367.5" fontSize="32">147</text>
+  <rect className="dg-box dg-solid-sun" x="924" y="441" width="21" height="21" strokeWidth="4" />
+  <rect className="dg-box dg-solid-sun" x="945" y="441" width="21" height="21" strokeWidth="4" />
+  <rect className="dg-box dg-solid-sun" x="966" y="441" width="21" height="21" strokeWidth="4" />
+  <rect className="dg-box dg-solid-sun" x="987" y="441" width="21" height="21" strokeWidth="4" />
+  <rect className="dg-box dg-solid-sun" x="1008" y="441" width="21" height="21" strokeWidth="4" />
+  <rect className="dg-box dg-solid-sun" x="1029" y="441" width="21" height="21" strokeWidth="4" />
+  <rect className="dg-box dg-solid-sun" x="1050" y="441" width="21" height="21" strokeWidth="4" />
+  <text className="dg-left" x="0" y="502" fontSize="26">Two squares of side 462, then three of side 147, then seven of side 21.</text>
+</svg>
+</Figure>
+
+<Callout type="intuition">
+Euclid's algorithm never needs to *find* a common divisor. It only repeats one cheap move (replace the pair by the divisor and the remainder) and trusts that this move never changes the answer. The proof in the "output" property below is exactly the statement that the move is safe.
+</Callout>
+
+### The same algorithm as a flow chart
+
+A flow chart shows the *control flow*: which step can follow which. The book's Figure 1 on printed p. 3 has this same shape.
+
+<Figure caption="Flow chart for Algorithm E (our own drawing). The only loop is the path from E3 back to E1. The only exit is the Yes arrow out of E2.">
+<svg className="dg" viewBox="0 0 760 260" role="img" aria-label="Flow chart: start, then E1 find remainder, then E2 is it zero. If no, E3 reduce and loop back to E1. If yes, the answer is n.">
+  <defs>
+    <marker id="dg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" className="dg-arrow-head" />
+    </marker>
+  </defs>
+  <text className="dg-small dg-left" x="6" y="46">start</text>
+  <path className="dg-line" d="M10 68 L50 68" markerEnd="url(#dg-arrow)" />
+  <rect className="dg-box dg-sky" x="50" y="40" width="190" height="56" rx="12" />
+  <text x="145" y="68">E1. Find remainder</text>
+  <path className="dg-line" d="M240 68 L295 68" markerEnd="url(#dg-arrow)" />
+  <path className="dg-box dg-sun" d="M390 20 L485 68 L390 116 L295 68 Z" />
+  <text x="390" y="68">E2. Is it zero?</text>
+  <path className="dg-line" d="M485 68 L540 68" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="513" y="52">No</text>
+  <rect className="dg-box dg-peach" x="540" y="40" width="190" height="56" rx="12" />
+  <text x="635" y="68">E3. Reduce</text>
+  <path className="dg-line" d="M390 116 L390 150" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="412" y="136">Yes</text>
+  <rect className="dg-box dg-mint" x="315" y="150" width="150" height="46" rx="23" />
+  <text x="390" y="173">answer: n</text>
+  <path className="dg-line" d="M635 96 L635 238 L145 238 L145 98" markerEnd="url(#dg-arrow)" />
+</svg>
+</Figure>
+
+## How to read an algorithm
+
+Everything in Algorithm E's layout is a convention that the rest of the book keeps. It takes five minutes to learn and saves hours later <BookRef p="2-4" />.
+
+### Labels, summaries and comments
+
+- Every algorithm has a **letter** (E here), and its steps are named by that letter and a number: E1, E2, E3. Inside §1.1 we say "Algorithm E"; from another section the book writes "Algorithm 1.1E".
+- Each step opens with a **bracketed phrase** that sums it up, like [Find remainder.]. The same phrases label the boxes of the flow chart, so the text and the picture match.
+- After the phrase comes a description, in words and symbols, of an action to perform or a decision to make.
+- A **parenthesised comment**, like "(So $0 \le r < n$)", is not an action. It is a note for the reader, often recording a fact that is always true at that point.
+
+### The replacement arrow
+
+The all-important symbol is the arrow in "$m \leftarrow n$". It is the <Term id="replacement">replacement</Term> operation, also called assignment: work out the value of the right-hand side using the *current* values of the variables, then store the result in the variable on the left, discarding what was there.
+
+| Written | Kind | Meaning |
+| --- | --- | --- |
+| $n \leftarrow n + 1$ | an action | Compute $n + 1$, store it in $n$ (read "$n$ gets $n + 1$"). |
+| $m = n$ | a condition | A question: *is* $m$ equal to $n$? Nothing changes. |
+| $n \to n + 1$ or "$n$ becomes $n+1$" | to be avoided | Conflicts with the standard use of the arrow in mathematics. |
+
+The book uses two different symbols precisely so that you can never confuse "make these equal" with "ask whether these are equal". We will say "Set $m \leftarrow n$", and we will ask "Does $m = n$?", and never the other way around.
+
+<Callout type="warning" title="Order matters">
+Replacements happen one after another, each using the values left behind by the previous one. "Set $m \leftarrow n$, then $n \leftarrow r$" is **not** the same as "Set $n \leftarrow r$, then $m \leftarrow n$": in the second version the old $n$ is destroyed before $m$ can copy it, so $m$ just receives $r$.
+
+Try it with $m = 91$, $n = 35$, $r = 21$. The correct order gives $(m, n) = (35, 21)$. The wrong order gives $(21, 21)$, and the algorithm would then stop at once and report 21 instead of the true answer, 7. (This is exercise 3 below.)
+</Callout>
+
+Two shorthands you will see: a **multiple arrow**, "$n \leftarrow m \leftarrow r$", which means "set both to $r$"; and **exchange**, "$m \leftrightarrow n$", which swaps two variables. Exchange is not a new power: it can be written with a temporary variable $t$ as "Set $t \leftarrow m$, $m \leftarrow n$, $n \leftarrow t$". The same trap lurks here: you need $t$ to hold the old $m$ safely.
+
+### Control flow, arrays, names
+
+- An algorithm starts at its lowest-numbered step (usually step 1) and proceeds to the next step in order, **unless** told otherwise. In E3, "go back to step E1" is such an instruction.
+- A step may begin with a condition. In E2, the action "the algorithm terminates" applies only if $r = 0$. If $r \ne 0$ the rest of the sentence simply doesn't apply, and we fall through to E3. (The book notes you could add the redundant "If $r \ne 0$, go on to step E3".)
+- A heavy vertical bar at the end of a step marks the end of an algorithm and the return to ordinary text.
+- For **indexed** items, the book writes $v[j]$ where mathematicians would write $v_j$, and $a[i, j]$ for $a_{ij}$. Variables may also have multi-letter names in capitals, like TEMP, or PRIME[K] for "the K-th prime".
+
+<Callout type="beyond" title="Counting from 0 or from 1">
+When Knuth writes $v[j]$ for the $j$-th of $n$ items, $j$ runs from 1 to $n$. C++ arrays (and `std::vector`) run from 0 to $n-1$. When we translate an algorithm into C++, an index like $v[j]$ in the text becomes `v[j - 1]` in code, unless we deliberately leave slot 0 unused. This is a classic source of off-by-one bugs, so it is worth deciding *once* per program.
+</Callout>
+
+## Watching it run
+
+The book gives one firm piece of advice about algorithms: do not read them like a novel. You have to *see* one run, and the best way is pencil and paper, working an example the moment you meet each algorithm <BookRef p="4" />. Here is a full trace. We chose $m = 35$ and $n = 91$, with $m < n$, because it shows something worth noticing.
+
+<Stepper title="Algorithm E on m = 35 and n = 91">
+<Step title="Start">
+
+The inputs are $m = 35$ and $n = 91$. Both are positive integers, so Algorithm E applies. Notice that $m < n$.
+
+| m | n | r |
+| --- | --- | --- |
+| 35 | 91 | not yet |
+
+</Step>
+<Step title="E1 (first time): find the remainder">
+
+Divide 35 by 91. The quotient is 0 and the remainder is 35, since $35 = 0 \cdot 91 + 35$. So $r = 35$.
+
+| m | n | r |
+| --- | --- | --- |
+| 35 | 91 | 35 |
+
+</Step>
+<Step title="E2, then E3: the pair gets swapped">
+
+$r \ne 0$, so E2 does nothing. In E3 we set $m \leftarrow 91$ and $n \leftarrow 35$. The first pass has merely swapped the two numbers. (This is what happens whenever $m < n$ at the start.)
+
+| m | n | r |
+| --- | --- | --- |
+| 91 | 35 | 35 |
+
+</Step>
+<Step title="E1 (second time)">
+
+$91 = 2 \cdot 35 + 21$, so $r = 21$. Not zero, so E3 gives $m \leftarrow 35$, $n \leftarrow 21$.
+
+| m | n | r |
+| --- | --- | --- |
+| 35 | 21 | 21 |
+
+</Step>
+<Step title="E1 (third time)">
+
+$35 = 1 \cdot 21 + 14$, so $r = 14$. E3 gives $m \leftarrow 21$, $n \leftarrow 14$.
+
+| m | n | r |
+| --- | --- | --- |
+| 21 | 14 | 14 |
+
+</Step>
+<Step title="E1 (fourth time)">
+
+$21 = 1 \cdot 14 + 7$, so $r = 7$. E3 gives $m \leftarrow 14$, $n \leftarrow 7$.
+
+| m | n | r |
+| --- | --- | --- |
+| 14 | 7 | 7 |
+
+</Step>
+<Step title="E1 (fifth time), then E2: done">
+
+$14 = 2 \cdot 7 + 0$, so $r = 0$. Now E2 applies: the algorithm terminates and the answer is $n = 7$. So $\gcd(35, 91) = 7$.
+
+Step E1 ran **five** times. If we had started with $m = 91$, $n = 35$, it would have run **four** times: the swap costs exactly one extra pass.
+
+</Step>
+</Stepper>
+
+That observation led Knuth to mention an optional extra step, which he calls E0, to be placed before E1: "[Ensure $m \ge n$.] If $m < n$, exchange $m \leftrightarrow n$" <BookRef p="4" />. It would not change the essence of the algorithm. It makes the algorithm slightly longer, and saves one pass whenever $m < n$: about half of all inputs, if the inputs are random. A small, honest trade-off between length and speed, of exactly the kind this subject keeps asking about.
+
+<Callout type="example" title="Do the book's own example">
+The book works through $m = 119$ and $n = 544$ in the text (printed p. 4). Before reading its play-by-play, do it yourself with pencil and paper. If your answer isn't 17, find the pass where you diverged. Then check against the book: that kind of self-correction is exactly the habit the book is trying to build.
+</Callout>
+
+## The five features
+
+Euclid's algorithm is "a finite set of rules that gives a sequence of operations for solving a specific type of problem". Knuth then says the word *algorithm* implies **five important features** on top of that <BookRef p="4-6" />. We will take them one at a time. For each: the intuition, the precise statement, how Algorithm E meets it, and what a violation looks like.
+
+<Figure caption="The five features. Drop the first (finiteness) and you are left with what the book calls a computational method.">
+<svg className="dg" viewBox="0 0 700 380" role="img" aria-label="Concept map: an algorithm in the centre, connected to its five features: finiteness, definiteness, input, output and effectiveness.">
+  <path className="dg-line dg-dash" d="M350 190 L350 66" />
+  <path className="dg-line dg-dash" d="M350 190 L588 150" />
+  <path className="dg-line dg-dash" d="M350 190 L497 305" />
+  <path className="dg-line dg-dash" d="M350 190 L203 305" />
+  <path className="dg-line dg-dash" d="M350 190 L114 150" />
+  <ellipse className="dg-box dg-solid-sun" cx="350" cy="190" rx="92" ry="40" />
+  <text x="350" y="190" fontSize="22">algorithm</text>
+  <rect className="dg-box dg-coral" x="265" y="38" width="170" height="56" rx="14" />
+  <text x="350" y="56">1. Finiteness</text>
+  <text className="dg-small" x="350" y="78">always stops</text>
+  <rect className="dg-box dg-sky" x="503" y="122" width="170" height="56" rx="14" />
+  <text x="588" y="140">2. Definiteness</text>
+  <text className="dg-small" x="588" y="162">every step is precise</text>
+  <rect className="dg-box dg-mint" x="412" y="277" width="170" height="56" rx="14" />
+  <text x="497" y="295">3. Input</text>
+  <text className="dg-small" x="497" y="317">zero or more</text>
+  <rect className="dg-box dg-leaf" x="118" y="277" width="170" height="56" rx="14" />
+  <text x="203" y="295">4. Output</text>
+  <text className="dg-small" x="203" y="317">one or more</text>
+  <rect className="dg-box dg-peach" x="24" y="122" width="180" height="56" rx="14" />
+  <text x="114" y="140">5. Effectiveness</text>
+  <text className="dg-small" x="114" y="162">doable by pencil and paper</text>
+</svg>
+</Figure>
+
+### 1. Finiteness
+
+<Callout type="definition" title="Finiteness" p="4-5">
+An algorithm must always terminate after a finite number of steps.
+</Callout>
+
+**Intuition.** You must be able to finish the job. "Always" means for *every* legitimate input, not just the friendly ones.
+
+**Algorithm E.** After E1 we know $0 \le r < n$. If $r \ne 0$ we reach E3, which makes the *new* $n$ equal to this $r$, so the new $n$ is strictly smaller than the old one. Each pass therefore shrinks $n$ while keeping it a positive integer, and a strictly decreasing sequence of positive integers cannot go on forever. So E1 runs only a finite number of times, whatever $m$ and $n$ we start with.
+
+**But "finite" can still be enormous.** The number of passes can become arbitrarily large as the inputs grow; the book notes that suitably huge inputs make E1 run more than a million times <BookRef p="5" />. Finiteness promises only that the answer *eventually* arrives.
+
+<Callout type="note" title="Computational method">
+Knuth's name for a procedure that has all the features of an algorithm **except** possibly finiteness is a *computational method* <BookRef p="5" />. One of his examples: Euclid also gave a geometric construction for the "greatest common measure" of two line segments. If the two lengths are incommensurable (no common unit measures both exactly), that construction never ends. Another example is a *reactive* process, which keeps interacting with its environment and is not supposed to stop.
+</Callout>
+
+**Why finiteness is not enough in practice.** A procedure can be finite and still useless. The book's example is an algorithm that could, in principle, settle whether the game of chess is always a win for White with perfect play: it is finite, yet needs such fantastic amounts of time that we will almost surely never learn the answer <BookRef p="6" />. A useful algorithm needs not merely finitely many steps but a *reasonable* number, which is why we will spend so much effort on counting steps.
+
+### 2. Definiteness
+
+<Callout type="definition" title="Definiteness" p="5">
+Each step of an algorithm must be precisely defined; the actions to be carried out must be rigorously and unambiguously specified for every case.
+</Callout>
+
+**Intuition.** Two careful readers following the same instructions on the same input must do exactly the same thing. English is slippery, which is why the book also uses computer languages: a language in which every statement has a definite meaning. A <Term id="program">program</Term> is the expression of a computational method in such a language.
+
+**Algorithm E.** Step E1 says "divide $m$ by $n$ and take the remainder". For positive integers that is perfectly definite. For other kinds of numbers it isn't: there is no universal agreement on what the remainder of $-8$ divided by $-\pi$ means, or on dividing by zero <BookRef p="5" />. So definiteness here *forces a requirement*: whenever E1 is about to run, $m$ and $n$ must both be positive integers. That is not left to hope. It can be checked, once, step by step:
+
+1. At the start, $m$ and $n$ are positive integers, by hypothesis.
+2. After E1, $r$ is a nonnegative integer.
+3. We reach E3 only if $r \ne 0$, so $r$ is then a *positive* integer.
+4. E3 sets $m \leftarrow n$ (positive) and $n \leftarrow r$ (positive).
+
+So at every execution of E1, $m$ and $n$ are positive integers, as required.
+
+<Callout type="insight" title="This is the C++ precondition">
+In our C++ version of Algorithm E, the statement `m % n` with `n == 0` is undefined behaviour. That precondition is the definiteness requirement showing up in real code. Good code states it (a comment, an `assert`, a type that cannot be zero) instead of hoping.
+</Callout>
+
+### 3. Input
+
+<Callout type="definition" title="Input" p="5">
+An algorithm has zero or more inputs: quantities given to it before it begins, or as it runs. Each input comes from a specified set of objects.
+</Callout>
+
+Algorithm E has two inputs, $m$ and $n$, both taken from the set of positive integers. Notice two things the definition allows. **Zero inputs** is legal: "print the first twenty squares" takes nothing. And inputs may arrive *while the algorithm is running*, not only at the start.
+
+### 4. Output
+
+<Callout type="definition" title="Output" p="5">
+An algorithm has one or more outputs: quantities with a specified relation to the inputs.
+</Callout>
+
+Algorithm E has one output, the value of $n$ at the moment E2 stops it. The words "specified relation to the inputs" matter: an algorithm that stops with *some* answer is useless unless the answer is *the right one*. For Algorithm E the relation is "$n$ is the greatest common divisor of the original $m$ and $n$", and that needs a proof. Here is the book's argument <BookRef p="5-6" />, in full.
+
+<Callout type="theorem" title="Algorithm E gives the greatest common divisor">
+Let $m_0$ and $n_0$ be the inputs. At the moment E2 stops the algorithm, the value of $n$ is $\gcd(m_0, n_0)$. More precisely, the *set of common divisors* of $m$ and $n$ is the same at every execution of E1, and equals the set of common divisors of $m_0$ and $n_0$.
+</Callout>
+
+**Proof idea.** One pass of E1 and E3 replaces the pair $(m, n)$ by $(n, r)$ where $m = qn + r$. If those two pairs have exactly the same common divisors, then the pass cannot change the answer, and we only have to check the final pair.
+
+**Proof.**
+
+1. After E1, $m = qn + r$ for some integer $q$ (the quotient).
+2. Suppose $d$ divides both $m$ and $n$. Then $d$ divides $m - qn$, which is $r$. So $d$ is a common divisor of $n$ and $r$.
+3. Suppose $d$ divides both $n$ and $r$. Then $d$ divides $qn + r$, which is $m$. So $d$ is a common divisor of $m$ and $n$.
+4. Steps 2 and 3 show that $(m, n)$ and $(n, r)$ have **exactly the same common divisors**. Since E3 replaces $(m, n)$ by $(n, r)$, the set of common divisors is unchanged by E3. By induction on the number of passes, it is the same at every execution of E1 as it was at the start.
+5. When E2 finally stops the algorithm, $r = 0$, so $m = qn$ is a multiple of $n$. The common divisors of $m$ and $n$ are then exactly the divisors of $n$, and the largest of these is $n$ itself.
+6. So the greatest common divisor of $m$ and $n$ at that moment is $n$, and by step 4 it is the greatest common divisor of the original inputs. $\blacksquare$
+
+We used a slightly stronger statement than "the gcd doesn't change": the *whole set* of common divisors doesn't change. That stronger form pays off later (exercise 12). Also notice how the proof is built: the claim "this property holds at every execution of E1" is what programmers call a <Term id="loop-invariant">loop invariant</Term>, and proving it is the heart of most correctness arguments. Section 1.2.1 returns to exactly this algorithm and proves it valid by induction <BookRef p="14" />.
+
+### 5. Effectiveness
+
+<Callout type="definition" title="Effectiveness" p="6">
+Every operation an algorithm uses must be sufficiently basic that it could, in principle, be done exactly and in a finite length of time by someone using pencil and paper.
+</Callout>
+
+**Intuition.** The previous features tell us *what* the instructions must guarantee. This one limits what the individual operations may be. "Divide" is fine; "check whether this infinite object has a certain property" is not.
+
+**Algorithm E.** It uses only three operations: dividing one positive integer by another, testing whether an integer is zero, and copying one variable's value into another. Whole numbers can be written down on paper in a finite way, and long division is a method for dividing them. So each operation is effective. The same operations would **not** be effective if the numbers were arbitrary real numbers given by infinite decimal expansions, or lengths of physical line segments, which can't be specified exactly <BookRef p="6" />.
+
+<Callout type="example" title="A non-effective step (our own)">
+"If the decimal expansion of $\pi$ contains one hundred consecutive 7s, output YES." You can search the digits, and if such a run exists you will eventually find it. But if it does *not* exist, no finite amount of searching will ever let you say so, and the step would not be an effective operation until someone found a way to *decide* the question. (The book's own example, on printed p. 6, is a step conditioned on whether a certain statement about sums of powers of whole numbers is true. It would become effective only once someone constructs an algorithm that decides the question.)
+</Callout>
+
+### Recipes versus algorithms
+
+Knuth compares algorithms to cookbook recipes, and the comparison is instructive precisely because a recipe fails *one* of the five features <BookRef p="6" />.
+
+| Feature | A typical recipe | Algorithm E |
+| --- | --- | --- |
+| Finiteness | Yes (a watched pot does eventually boil) | Yes, shown above |
+| Input | Yes: flour, eggs, ... | Yes: $m$ and $n$ |
+| Output | Yes: a cake | Yes: the gcd |
+| Definiteness | **No**: "season to taste", "bake until golden" | Yes: every step is exact |
+| Effectiveness | Only for a trained cook | Yes: pencil and paper suffice |
+
+An instruction like "add a pinch of salt" is perfectly good for a trained chef, who fills in the gaps with judgment. An algorithm has to be specified so completely that even a machine can follow it. (The book adds that a programmer can still learn a lot by studying a good cookbook, and that the author barely resisted the temptation to name this volume "The Programmer's Cookbook".)
+
+## Good algorithms and the analysis of algorithms
+
+So far we have asked whether a procedure *is* an algorithm. In practice we want more: we want algorithms that are **good**, in some loosely defined sense <BookRef p="7" />. One obvious criterion is how long the algorithm takes, which we can express as *how many times each step is executed*. Other criteria are adaptability to different computers, simplicity and elegance.
+
+Often several algorithms solve the same problem and we must choose between them. That leads to <Term id="analysis-of-algorithms">analysis of algorithms</Term>: given an algorithm, determine its performance characteristics. (The book contrasts this with the *theory of algorithms*, a separate subject about whether effective algorithms exist at all for computing particular quantities.)
+
+### A first analysis: how long does Euclid's algorithm take?
+
+Fix $n$ and let $m$ range over all positive integers. Define
+
+$$
+T_n = \text{the average number of times step E1 is performed.}
+$$
+
+First we should check that this question makes sense: an average over infinitely many values of $m$ needs care. It does make sense, and the reason is neat. After the first execution of E1, only the remainder of $m$ on division by $n$ matters; so inputs whose $m$ differ by a multiple of $n$ take the same number of passes. The pattern repeats with period $n$. Therefore all we have to do is run the algorithm for $m = 1, 2, \dots, n$, add up the number of times E1 is executed, and divide by $n$.
+
+Then comes the real question: how does $T_n$ grow with $n$? Is it roughly $\tfrac13 n$? Roughly $\sqrt n$? The answer, which the book states without proof and develops in Section 4.5.3 (in a later volume), is neither:
+
+$$
+T_n \approx \frac{12\,(\ln 2)}{\pi^{2}}\,\ln n
+$$
+
+so $T_n$ grows like the **natural logarithm** of $n$, with a constant of proportionality ($12 \ln 2/\pi^2 \approx 0.843$) that nobody would have guessed <BookRef p="7" />.
+
+<Callout type="beyond" title="See it with your own eyes (an experiment)">
+You can check a claim like this by computer. The program below computes $T_n$ exactly, straight from the definition: it runs Algorithm E for $m = 1, \dots, n$, counts the executions of E1, and averages. (Our code, compiled with `g++ -std=c++23 -Wall -Wextra -pedantic`; the output is what it printed.)
+
+```cpp title="average_steps.cpp" nolines
+#include <cmath>
+#include <cstdint>
+#include <format>
+#include <iostream>
+#include <numbers>
+
+// How many times does step E1 run for the input (m, n)?
+[[nodiscard]] constexpr int
+e1_count(std::uint64_t m, std::uint64_t n) noexcept {
+    int count = 0;
+    for (;;) {
+        ++count;  // we are executing E1
+        const std::uint64_t r = m % n;
+        if (r == 0) return count;
+        m = n;
+        n = r;
+    }
+}
+
+// T(n): the average of e1_count(m, n) as m runs over 1, 2, ..., n.
+[[nodiscard]] double average_e1(std::uint64_t n) {
+    std::uint64_t total = 0;
+    for (std::uint64_t m = 1; m <= n; ++m) {
+        total += static_cast<std::uint64_t>(e1_count(m, n));
+    }
+    return static_cast<double>(total) / static_cast<double>(n);
+}
+
+int main() {
+    constexpr double pi2 = std::numbers::pi * std::numbers::pi;
+    const double c = 12.0 * std::numbers::ln2 / pi2;
+    std::cout << std::format("12 ln 2 / pi^2 = {:.4f}\n\n", c);
+    std::cout << std::format("{:>9} {:>10} {:>12} {:>8}\n",
+                             "n", "T(n)", "c*ln(n)", "ratio");
+    for (std::uint64_t n = 10; n <= 1'000'000; n *= 10) {
+        const double t = average_e1(n);
+        const double guess = c * std::log(static_cast<double>(n));
+        std::cout << std::format("{:>9} {:>10.4f} {:>12.4f} {:>8.4f}\n",
+                                 n, t, guess, t / guess);
+    }
+}
+```
+
+```text title="output" nolines
+12 ln 2 / pi^2 = 0.8428
+
+        n       T(n)      c*ln(n)    ratio
+       10     2.7000       1.9405   1.3914
+      100     4.5600       3.8811   1.1749
+     1000     6.4220       5.8216   1.1031
+    10000     8.3366       7.7622   1.0740
+   100000    10.2645       9.7027   1.0579
+  1000000    12.1963      11.6432   1.0475
+```
+
+Read the table: each time $n$ grows tenfold, the average count rises by about 1.9 (2.70, 4.56, 6.42, 8.34, 10.26, 12.20), which is what a logarithm does, and which is close to $0.843 \times \ln 10 \approx 1.94$. It is **not** what $\tfrac13 n$ or $\sqrt n$ would do. The ratio in the last column is above 1 and creeping down because $T_n$ also contains an additive constant that the leading term $0.843 \ln n$ ignores; that is what "approximately" is hiding. (Computation is evidence, not proof. The proof is Section 4.5.3's job.)
+</Callout>
+
+## Euclid in MMIX and in modern C++
+
+An algorithm becomes a **program** when it is written in a language where every statement has a definite meaning. Here is Algorithm E as an MMIX program and as C++. Each line is labelled with the step it implements, so you can read the code against the algorithm.
+
+<Callout type="beyond" title="Why MMIX, and what this section is">
+The Third Edition's own programs are written for a hypothetical computer called MIX; its successor MMIX is described in Knuth's separate MMIX material, and this companion uses MMIX. §1.1 contains no machine code at all, so everything in this section is *our* addition. We will study the MMIX machine properly in installments 11 to 13; for now you only need the six instructions listed below. Both programs here were assembled or compiled and **run**; the numbers quoted are what they printed.
+</Callout>
+
+<CodeTabs>
+<Tab label="MMIX">
+
+```mmix title="gcd.mms" {9-14}
+% Algorithm E (Euclid's algorithm) in MMIX.
+% In:  m in $0 and n in $1, both positive.   Out: gcd(m,n) in $1.
+m       IS    $0
+n       IS    $1
+r       IS    $2
+        LOC   #100
+Main    SETL  m,1071        % the input: m = 1071
+        SETL  n,462         %            n = 462
+E1      DIV   r,m,n         % r <- m div n, and rR gets the remainder
+        GET   r,rR          % r <- m mod n
+E2      BZ    r,Done        % if r = 0, we are finished
+E3      SET   m,n           % m <- n
+        SET   n,r           % n <- r
+        JMP   E1            % back to step E1
+Done    TRAP  0,Halt,0      % n now holds the answer
+```
+
+</Tab>
+<Tab label="C++">
+
+```cpp title="euclid.cpp" {11-14}
+#include <cstdint>
+#include <format>
+#include <iostream>
+#include <numeric>
+
+// Algorithm E, one C++ statement per step.
+// Precondition: m >= 1 and n >= 1.
+[[nodiscard]] constexpr std::uint64_t
+euclid(std::uint64_t m, std::uint64_t n) noexcept {
+    for (;;) {
+        const std::uint64_t r = m % n;  // E1. Find remainder.
+        if (r == 0) return n;           // E2. Zero? n is the answer.
+        m = n;                          // E3. Reduce:
+        n = r;                          //     m <- n, n <- r, repeat.
+    }
+}
+
+static_assert(euclid(1071, 462) == 21);
+static_assert(euclid(35, 91) == 7);  // m < n works: pass 1 swaps them
+
+int main() {
+    const auto g = euclid(1071, 462);
+    const bool same = std::gcd(1071, 462) == g;
+    std::cout << std::format("gcd(1071, 462) = {}\n", g);
+    std::cout << std::format("std::gcd agrees: {}\n", same);
+}
+```
+
+</Tab>
+</CodeTabs>
+
+The MMIX instructions used, in plain words:
+
+| Instruction | What it does |
+| --- | --- |
+| `SETL m,1071` | Put the number 1071 into register `m`. |
+| `DIV r,m,n` | Divide `m` by `n`; the quotient goes to `r`, and the remainder goes to the special register `rR`. |
+| `GET r,rR` | Copy the special register `rR` (the remainder) into `r`. |
+| `BZ r,Done` | Branch to `Done` if `r` is zero; otherwise carry on to the next line. |
+| `SET m,n` | Copy `n` into `m`: the replacement $m \leftarrow n$. |
+| `JMP E1` | Jump back to the line labelled `E1`. |
+| `TRAP 0,Halt,0` | Stop the machine. |
+
+The lines starting with `m`, `n` and `r` use `IS` to give names to registers `$0`, `$1` and `$2`; `LOC #100` says the program starts at address `#100`. Everything after a `%` is a comment.
+
+### Running it
+
+To run the program you need Knuth's MMIX tools. They are published as `MMIXware`; a mirror of the official sources is on GitHub (`theartofcomputerprogramming/mmixware`, a mirror of Knuth's repository at gitlab.lrz.de). Building them needs a C compiler and CWEB's `ctangle`; then `make mmixal mmix` produces the assembler (`mmixal`) and the simulator (`mmix`). Using them:
+
+```text title="terminal" nolines
+$ mmixal gcd.mms          # assemble: produces gcd.mmo
+$ mmix -I gcd.mmo         # run; -I opens a prompt after the program halts
+mmix> $1
+$1=l[1]=21
+mmix> q
+  18 instructions, 0 mems, 201 oops; 2 good guesses, 1 bad
+  (halted at location #0000000000000120)
+```
+
+Register `$1` holds 21, which matches our hand computation $\gcd(1071, 462) = 21$ and the tiling picture above. The simulator also counts what the program cost: 18 instructions executed, no memory accesses ("mems"), and 201 "oops" (the simulator's unit of instruction time). Run with `-P` instead and it prints a **profile**: how many times each instruction ran.
+
+| Instruction | Times run | Part of the algorithm |
+| --- | --- | --- |
+| `SETL` (twice) | 1 each | setting up the input |
+| `DIV` | 3 | E1 |
+| `GET` | 3 | E1 |
+| `BZ` | 3 | E2 |
+| `SET` (twice) | 2 each | E3 |
+| `JMP` | 2 | E3 |
+| `TRAP` | 1 | halt |
+
+This table is the hand trace of Algorithm E in disguise: E1 and E2 ran three times and E3 twice, exactly as in the tiling ($1071 = 2 \cdot 462 + 147$, and so on, with the third division ending the algorithm). That is "the number of times each step is executed", the cost measure the book recommends.
+
+<Callout type="insight" title="Not all steps cost the same">
+Why 201 oops for 18 instructions? We measured it: replacing a single `ADD` by a single `DIV` in a tiny test program raised the total from 8 oops to 67, so one division costs about 60 oops and an addition 1. Three divisions account for 180 of the 201. In real computers, as in MMIX, division is the expensive operation, so counting how often E1 runs (not how long a single step takes) is the right first estimate of cost.
+</Callout>
+
+### The C++ version, and what a program changes
+
+The C++ follows the algorithm line for line. A few habits of modern C++ are worth noticing:
+
+- `constexpr` lets the compiler run the function at compile time, so `static_assert(euclid(1071, 462) == 21)` is a *test that runs when you compile*; if the algorithm were wrong, the program would not build.
+- `[[nodiscard]]` makes it an error to call the function and ignore its result; `noexcept` says it cannot throw.
+- `std::uint64_t` is an unsigned integer of exactly 64 bits. Unlike the mathematician's integers, it is **finite**: it can overflow in other algorithms. A program implements an algorithm only under restrictions like this, a gap that the formal definition at the end of the installment makes precise (and that exercise 9 of the book asks you to formalise).
+- C++17 gave us `std::gcd` in `<numeric>`. In real code you would call it; we write Algorithm E ourselves because the point here is to *see* the passes.
+
+## The precise definition: computational methods
+
+Everything so far has been somewhat informal, and a mathematically inclined reader, as the book itself notes, is entitled to doubt it as a foundation <BookRef p="7" />. Knuth therefore ends the section by showing how "algorithm" can be grounded in set theory. This part is more abstract, so we give the intuition first.
+
+### The intuition: states and a rule
+
+Think of any computation as a *machine in some state*. A single rule says, for every possible state, what the next state is. We start in a state that encodes the **input**, repeatedly apply the rule, and stop when we reach a state that encodes an **output**. If we pretend the machine never really stops but just stays put in an output state forever, "stopping" becomes "reaching a state the rule leaves unchanged".
+
+<Figure caption="A computational sequence. The rule f moves from state to state; output states are fixed points of f, so once the sequence enters Ω it stays there.">
+<svg className="dg" viewBox="0 0 680 220" role="img" aria-label="Diagram: states x0, x1, x2, dots, xk joined by arrows labelled f. x0 is an input state. xk is an output state, with an arrow looping back to itself.">
+  <defs>
+    <marker id="dg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" className="dg-arrow-head" />
+    </marker>
+  </defs>
+  <rect className="dg-box dg-sky" x="12" y="68" width="116" height="84" rx="42" strokeDasharray="6 5" />
+  <circle className="dg-box dg-sky" cx="70" cy="110" r="30" />
+  <text x="70" y="110">x<tspan className="dg-small" dy="6">0</tspan></text>
+  <text className="dg-small" x="70" y="178">input (in I)</text>
+  <path className="dg-line" d="M100 110 L178 110" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="140" y="96">f</text>
+  <circle className="dg-box" cx="208" cy="110" r="30" />
+  <text x="208" y="110">x<tspan className="dg-small" dy="6">1</tspan></text>
+  <path className="dg-line" d="M238 110 L316 110" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="278" y="96">f</text>
+  <circle className="dg-box" cx="346" cy="110" r="30" />
+  <text x="346" y="110">x<tspan className="dg-small" dy="6">2</tspan></text>
+  <path className="dg-line" d="M376 110 L440 110" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="408" y="96">f</text>
+  <text x="466" y="110" fontSize="26">...</text>
+  <path className="dg-line" d="M494 110 L528 110" markerEnd="url(#dg-arrow)" />
+  <rect className="dg-box dg-mint" x="530" y="60" width="130" height="100" rx="50" strokeDasharray="6 5" />
+  <circle className="dg-box dg-mint" cx="595" cy="110" r="30" />
+  <text x="595" y="110">x<tspan className="dg-small" dy="6">k</tspan></text>
+  <path className="dg-line" d="M580 82 C 560 30, 632 30, 612 82" markerEnd="url(#dg-arrow)" />
+  <text className="dg-small" x="596" y="30">f(x<tspan dy="4" fontSize="10">k</tspan><tspan dy="-4">) = x</tspan><tspan dy="4" fontSize="10">k</tspan></text>
+  <text className="dg-small" x="595" y="178">output (in &#937;)</text>
+</svg>
+</Figure>
+
+### The definition
+
+<Callout type="definition" title="Computational method" p="7-8">
+A **computational method** is a quadruple $(Q, I, \Omega, f)$ where
+
+- $Q$ is a set (the **states** of the computation);
+- $I \subseteq Q$ and $\Omega \subseteq Q$ are subsets (the **inputs** and the **outputs**);
+- $f : Q \to Q$ is a function (the **computational rule**), which leaves every output fixed: $f(q) = q$ for all $q \in \Omega$.
+
+Each input $x \in I$ defines a **computational sequence** $x_0, x_1, x_2, \dots$ by
+
+$$
+x_0 = x, \qquad x_{k+1} = f(x_k) \quad \text{for } k \ge 0.
+$$
+
+The sequence **terminates in $k$ steps** if $k$ is the smallest integer with $x_k \in \Omega$, and it then **produces the output** $x_k$ from $x$. An **algorithm** is a computational method whose sequences terminate in finitely many steps for *every* input $x \in I$.
+</Callout>
+
+Two small remarks keep this honest. First, "the smallest $k$" is meaningful because once $x_k$ is in $\Omega$, so are all later terms: $x_{k+1} = f(x_k) = x_k$. (Exercise 5 below.) Second, notice how the informal feature of finiteness has become a one-line condition, "terminates for all $x$ in $I$", while input and output have become the subsets $I$ and $\Omega$.
+
+### Algorithm E, formally
+
+To formalise Algorithm E we must make "where are we in the algorithm?" part of the state. Knuth lets $Q$ be the set of all singletons $(n)$, pairs $(m, n)$, and quadruples $(m, n, r, 1)$, $(m, n, r, 2)$ and $(m, n, p, 3)$, where $m$, $n$ and $p$ are positive integers and $r$ is a nonnegative integer. Inputs $I$ are the pairs $(m, n)$; outputs $\Omega$ are the singletons $(n)$. The rule is <BookRef p="8" />:
+
+$$
+\begin{aligned}
+f\big((m,n)\big) &= (m, n, 0, 1), \qquad f\big((n)\big) = (n),\\
+f\big((m,n,r,1)\big) &= (m, n, \text{remainder of } m \text{ divided by } n,\ 2),\\
+f\big((m,n,r,2)\big) &= (n) \text{ if } r = 0, \qquad (m, n, r, 3) \text{ otherwise},\\
+f\big((m,n,p,3)\big) &= (n, p, p, 1).
+\end{aligned}
+$$
+
+Read the last component as "which step we are at": a state $(m, n, r, 1)$ means "about to do E1", and $f$ does the work of that step and moves the marker to 2. So the first line starts the machine; the second line ($f((n)) = (n)$) is the required fixed point for outputs; the third is E1; the fourth is E2 (stop with $(n)$ if $r = 0$, else go to E3); the fifth is E3 (it sets $m \leftarrow n$, $n \leftarrow p$ and returns to step 1).
+
+The best way to believe this is to run it. The program below *is* that table, written as C++ with one type per kind of state, run on $(m, n) = (6, 4)$:
+
+<CodeTabs>
+<Tab label="C++ program">
+
+```cpp title="computational_method.cpp" {22-34}
+#include <format>
+#include <iostream>
+#include <string>
+#include <variant>
+
+// The states Q of Algorithm E, as in the book's formal version:
+//   (m, n)         an input
+//   (m, n, r, k)   in the middle of step Ek
+//   (n)            an output
+struct Input { long m, n; };
+struct Mid { long m, n, r; int k; };
+struct Output { long n; };
+using State = std::variant<Input, Mid, Output>;
+
+template <class... Fs>
+struct Overloaded : Fs... { using Fs::operator()...; };
+
+// The computational rule f. Output states are left unchanged
+// (Omega is fixed pointwise).
+[[nodiscard]] State f(const State& q) {
+    return std::visit(Overloaded{
+        [](const Input& x) -> State { return Mid{x.m, x.n, 0, 1}; },
+        [](const Mid& s) -> State {
+            switch (s.k) {
+                case 1:  // E1: find the remainder
+                    return Mid{s.m, s.n, s.m % s.n, 2};
+                case 2:  // E2: is it zero?
+                    if (s.r == 0) return Output{s.n};
+                    return Mid{s.m, s.n, s.r, 3};
+                default:  // E3: reduce
+                    return Mid{s.n, s.r, s.r, 1};
+            }
+        },
+        [](const Output& o) -> State { return o; },
+    }, q);
+}
+
+[[nodiscard]] std::string show(const State& q) {
+    return std::visit(Overloaded{
+        [](const Input& x) { return std::format("({}, {})", x.m, x.n); },
+        [](const Mid& s) {
+            return std::format("({}, {}, {}, {})", s.m, s.n, s.r, s.k);
+        },
+        [](const Output& o) { return std::format("({})", o.n); },
+    }, q);
+}
+
+int main() {
+    State x = Input{6, 4};  // x_0
+    for (int k = 0;; ++k) {
+        std::cout << std::format("x_{} = {}\n", k, show(x));
+        if (std::holds_alternative<Output>(x)) {
+            std::cout << std::format("terminated in {} steps\n", k);
+            break;
+        }
+        x = f(x);  // x_{k+1} = f(x_k)
+    }
+}
+```
+
+</Tab>
+<Tab label="Its output">
+
+```text title="output" nolines
+x_0 = (6, 4)
+x_1 = (6, 4, 0, 1)
+x_2 = (6, 4, 2, 2)
+x_3 = (6, 4, 2, 3)
+x_4 = (4, 2, 2, 1)
+x_5 = (4, 2, 0, 2)
+x_6 = (2)
+terminated in 6 steps
+```
+
+</Tab>
+</CodeTabs>
+
+Each line of output is one term of the computational sequence. The sequence first lands in $\Omega$ at $x_6 = (2)$, so it terminates in 6 steps and produces the output $2$: $\gcd(6, 4) = 2$. The tuple $(6, 4, 2, 3)$ followed by $(4, 2, 2, 1)$ shows rule 5 doing its job: $m \leftarrow n$ and $n \leftarrow r$.
+
+### What the definition leaves out, and how to put it back
+
+Compare this with the five features. The definition captures finiteness, input and output, and (through "$f$ is a function") definiteness. But it says nothing about **effectiveness** <BookRef p="8" />: nothing stops $Q$ from containing infinite objects that nobody can write down, or $f$ from doing something no mortal could do by hand.
+
+To rule that out, Knuth restricts the setting to *strings*. Let $A$ be a finite alphabet, and encode every state as a string $\sigma$ over $A$ together with a number $j$ ("which rule are we on"). A computational method of this restricted kind is given by a list of rules, one per $j$, each consisting of a pattern string $\theta_j$, a replacement string $\phi_j$ and two numbers $a_j$, $b_j$. The rule is:
+
+- if $\theta_j$ does **not** occur in $\sigma$, move on to rule $a_j$ without changing $\sigma$;
+- if it does, replace its *first* occurrence (the one with the shortest possible prefix $\alpha$, writing $\sigma = \alpha\theta_j\omega$) by $\phi_j$ and move to rule $b_j$;
+- if $j = N$, stay put: that is the "stop" state.
+
+Every step is obviously effective (find a pattern, replace it), and the book observes that experience shows rules of this pattern-matching kind can do anything we can do by hand. It also notes that there are many essentially equivalent formulations (Turing machines are one) and that this one is virtually the same as the one A. A. Markov gave in his book *The Theory of Algorithms* <BookRef p="8-9" />.
+
+<Callout type="beyond" title="The same idea in a dozen lines of C++">
+Here is that string-rewriting machine as code, with a single rule: "replace the first `ba` by `ab`, and go back to the same rule; when there is no `ba`, stop". Run on `bbaba`, it sorts the string. Watch each state $(\sigma, j)$:
+
+<CodeTabs>
+<Tab label="C++ program">
+
+```cpp title="rewriting.cpp" {22-32}
+#include <cstddef>
+#include <format>
+#include <iostream>
+#include <string>
+#include <vector>
+
+// Equation (3) of the book as code. The state is (sigma, j): a string
+// and a rule number j.
+// Rule j: if theta occurs in sigma, replace its leftmost occurrence by
+//         phi and go to rule b; otherwise go to rule a.
+// Reaching j = N (one past the last rule) means: stop.
+struct Rule {
+    std::string theta;
+    std::string phi;
+    std::size_t a;
+    std::size_t b;
+};
+
+void run(std::string sigma, const std::vector<Rule>& rules) {
+    std::size_t j = 0;
+    std::cout << std::format("({}, {})\n", sigma, j);
+    while (j < rules.size()) {
+        const Rule& rule = rules[j];
+        // The leftmost occurrence has the shortest prefix alpha.
+        const std::size_t at = sigma.find(rule.theta);
+        if (at == std::string::npos) {
+            j = rule.a;
+        } else {
+            sigma.replace(at, rule.theta.size(), rule.phi);
+            j = rule.b;
+        }
+        std::cout << std::format("({}, {})\n", sigma, j);
+    }
+}
+
+int main() {
+    // One rule: swap "ba" into "ab" and repeat; when no "ba" is left, stop.
+    // The effect is to sort a string of a's and b's.
+    run("bbaba", {Rule{"ba", "ab", 1, 0}});
+}
+```
+
+</Tab>
+<Tab label="Its output">
+
+```text title="output" nolines
+(bbaba, 0)
+(babba, 0)
+(abbba, 0)
+(abbab, 0)
+(ababb, 0)
+(aabbb, 0)
+(aabbb, 1)
+```
+
+</Tab>
+</CodeTabs>
+
+Each swap removes one "out of order" pair, so the process must end: this tiny machine is an *algorithm* in the formal sense. The modern name for the claim that string rewriting (or Turing machines, or any of the other formulations) captures everything computable by effective methods is the Church-Turing thesis. That name is not used in §1.1; we mention it as context.
+</Callout>
+
+## Connections and deeper insights
+
+**The pieces fit together as a proof pattern.** Finiteness came from a *quantity that strictly decreases* ($n$, a positive integer). Correctness came from a *property that never changes* (the set of common divisors). Almost every algorithm is understood with this pair: an **invariant** to show the answer is right, and a **decreasing measure** to show it stops. The formal definition gives the same pair a home: an invariant is a property of states preserved by $f$, and the decreasing measure shows the sequence reaches $\Omega$.
+
+**Induction is waiting.** Both arguments above lean on "do it again and again": the invariant holds after every pass; the decreasing sequence can't go on forever. Section 1.2.1 (installment 2) develops mathematical induction in detail and uses it to prove this very algorithm valid, once with a direct induction (printed p. 14) and once by attaching assertions to the flow chart (Fig. 4, p. 15).
+
+**From algorithm to machine.** The step "divide $m$ by $n$" was left abstract. A program must say how, and the machine decides the price: on MMIX the division costs about 60 times an addition, which is why counting how often E1 runs is already a good estimate of running time. The next chapter section turns this thought into a discipline (the mathematical toolkit of §1.2, then MMIX in §1.3).
+
+**Euclid keeps coming back.** The book points forward to Sections 4.5.2 and 4.5.3 for more about computing greatest common divisors and for the proof that $T_n$ grows like $\ln n$ <BookRef p="7" />. Those sections are in a later volume, outside the scope of this companion, but the Fibonacci numbers will appear in §1.2.8, and they are no accident here:
+
+<Callout type="beyond" title="The slowest inputs">
+Try $m = 832040$ and $n = 514229$ (two *consecutive Fibonacci numbers*). Algorithm E needs 28 passes, even though the numbers are not especially large; our MMIX program takes 1828 oops on them, against 201 for the earlier example. A classical result (Lamé's theorem, 1844) says consecutive Fibonacci numbers are the worst case in the following sense: no pair of numbers of comparable size takes more passes. We mention it as context; the book takes up this analysis in Section 4.5.3.
+</Callout>
+
+**The trade-off is the subject.** The optional step E0 saves a pass but costs length; the formal definition gains precision but loses effectiveness until you add the string restriction; $T_n \approx 0.843 \ln n$ tells us the algorithm is *fast*, but only after we have paid for a proof. Design is almost always a matter of such trades, and Knuth's phrase "analysis of algorithms" names the activity of making them measurable.
+
+**Questions this naturally raises.** Is there a faster way to compute a gcd? What is the *worst* case, not only the average? Can the same loop produce more than the gcd (the book's later sections will say)? What would it take to prove $T_n$'s formula? And, from the other direction: what does it mean for a *program* to implement an *algorithm*? (The book asks you to make that precise in exercise 9.)
+
+## Common misconceptions
+
+<Callout type="warning" title="“The equals sign means assign”">
+**The mistake.** Writing $m = n$ when you mean "make $m$ equal to $n$".
+
+**Why it's tempting.** Many programming languages spell assignment with `=`.
+
+**The fix.** In an algorithm, $=$ asks a question and $\leftarrow$ performs an action. In C++ the assignment is `m = n` and the question is `m == n`, and confusing the two (`if (m = n)`) is a classic bug.
+
+**Example.** "$n \leftarrow n + 1$" makes sense as an action. As an equation, $n = n + 1$ is false for every number.
+</Callout>
+
+<Callout type="warning" title="“An algorithm and a program are the same thing”">
+**The mistake.** Treating the code as the algorithm.
+
+**Why it's tempting.** The code is the only part you can run.
+
+**The fix.** An algorithm is the method; a program is an *expression* of it in a particular language, on a particular machine, with finite numbers and a finite memory. One algorithm has many programs. Our MMIX and C++ versions are two programs for Algorithm E.
+
+**Example.** The same pass of Algorithm E is `DIV` plus `GET` on MMIX and `m % n` in C++.
+</Callout>
+
+<Callout type="warning" title="“Finite means practical”">
+**The mistake.** Thinking that an algorithm which always stops is a good algorithm.
+
+**Why it's tempting.** "Finite" sounds like "bounded by something sensible".
+
+**The fix.** Finiteness only says the number of steps is not infinite. The chess example in the book is finite and hopeless. Practical algorithms need a *reasonably small* number of steps, which we find by analysis.
+
+**Example.** Subtracting repeatedly instead of dividing also computes a gcd and is also finite, yet needs 999&nbsp;999 subtractions on the input $(1000000, 1)$, where division needs one (exercise 9).
+</Callout>
+
+<Callout type="warning" title="“Euclid’s algorithm needs m to be larger than n”">
+**The mistake.** Refusing to run it, or swapping by hand, when $m < n$.
+
+**Why it's tempting.** Textbook examples usually list the bigger number first.
+
+**The fix.** The algorithm as stated works for any positive integers. If $m < n$, the first pass leaves the remainder $r = m$ and E3 swaps them. The optional step E0 only saves that one wasted pass.
+
+**Example.** The traced run above on $(35, 91)$ takes five passes; on $(91, 35)$ it takes four. Same answer.
+</Callout>
+
+<Callout type="warning" title="“Every algorithm takes an input and gives one answer”">
+**The mistake.** Thinking input is mandatory, or that there is exactly one output.
+
+**Why it's tempting.** Most examples (gcd, sorting, searching) have both.
+
+**The fix.** An algorithm has *zero or more* inputs and *one or more* outputs. "Print the first twenty squares" has no input at all; it is still an algorithm.
+</Callout>
+
+<Callout type="warning" title="“Read an algorithm like a story”">
+**The mistake.** Reading the steps once, top to bottom, and nodding.
+
+**Why it's tempting.** Prose reads that way, and algorithms look like prose.
+
+**The fix.** An algorithm is something you *do*. The book's advice (printed p. 4) is to work through an example with pencil and paper the moment you meet each algorithm, and it calls all other approaches generally unsuccessful.
+
+**Example.** The tiling picture and the 35-and-91 trace above make Algorithm E obvious in a way that re-reading E1 to E3 never will.
+</Callout>
+
+## Summary and mental models
+
+<Callout type="definition" title="The essentials">
+- **Algorithm:** a finite set of rules giving a sequence of operations for solving a specific type of problem, with five features: finiteness, definiteness, input (zero or more), output (one or more), effectiveness.
+- **Computational method:** like an algorithm but possibly without finiteness. Formally, a quadruple $(Q, I, \Omega, f)$ with $f$ fixing every point of $\Omega$; an algorithm is one whose computational sequences always reach $\Omega$.
+- **Algorithm E (Euclid):** E1 find $r = m \bmod n$; E2 if $r = 0$ stop with answer $n$; E3 set $m \leftarrow n$, $n \leftarrow r$, repeat.
+- **Why E works:** each pass leaves the *set of common divisors* unchanged; at the end $m$ is a multiple of $n$, so the largest common divisor is $n$.
+- **Why E stops:** $n$ is a positive integer that strictly decreases at every pass.
+- **Notation:** $\leftarrow$ is an action, $=$ is a question; replacements happen in order; $v[j]$ means $v_j$; parentheses in a step are comments for the reader.
+- **Cost:** count how many times each step runs. For Euclid on average, $T_n \approx \tfrac{12 \ln 2}{\pi^{2}} \ln n$.
+</Callout>
+
+<Callout type="intuition" title="Four mental models to keep">
+1. **A procedure for a machine that cannot think.** Every step must be one it can do exactly.
+2. **A rule applied until you reach a fixed point.** Stopping means reaching a state the rule leaves alone.
+3. **An invariant plus a measure.** The invariant says the answer stays right; the decreasing measure says the process ends.
+4. **A cost you can count.** An algorithm is not just right or wrong; it is cheap or expensive, and the cost is the number of times its steps run.
+</Callout>
+
+**What to remember:** the five feature names, the three steps of Algorithm E, the meaning of $\leftarrow$, the form of the formal definition. **What to genuinely understand:** *why* Algorithm E is correct and finite (be able to rebuild both proofs from nothing), why a recipe fails definiteness, and why finiteness alone is not a useful standard.
+
+## Exercises
+
+These are original exercises that follow the book's difficulty scale (see the table near the start). Try each *before* opening its hint; open the solution last. The book's own exercises for this section are listed in the next part.
+
+<Exercise n="1" rating="05" tests="running Algorithm E by hand">
+
+Use Algorithm E to find $\gcd(91, 35)$. Write down $(m, n, r)$ after each execution of E1, and count how many times E1 ran.
+
+<Hint>
+
+Divide, keep the remainder, shift: $(m, n) \to (n, r)$. Stop when $r = 0$.
+
+</Hint>
+
+<Solution>
+
+| E1 run | $m$ | $n$ | $r$ |
+| --- | --- | --- | --- |
+| 1 | 91 | 35 | $91 = 2 \cdot 35 + 21$, so $r = 21$ |
+| 2 | 35 | 21 | $35 = 1 \cdot 21 + 14$, so $r = 14$ |
+| 3 | 21 | 14 | $21 = 1 \cdot 14 + 7$, so $r = 7$ |
+| 4 | 14 | 7 | $14 = 2 \cdot 7 + 0$, so $r = 0$ |
+
+E2 stops the algorithm with $n = 7$, so $\gcd(91, 35) = 7$, and E1 ran **4** times. (With the inputs reversed it takes 5: see the trace in the text.)
+
+</Solution>
+</Exercise>
+
+<Exercise n="2" rating="05" tests="using the answer, not just computing it">
+
+Use Algorithm E to write the fraction $\dfrac{1071}{462}$ in lowest terms.
+
+<Hint>
+
+A fraction is in lowest terms when numerator and denominator have gcd 1. Divide both by their gcd.
+
+</Hint>
+
+<Solution>
+
+From the tiling in the text, $\gcd(1071, 462) = 21$. Divide both numbers by 21: $1071 \div 21 = 51$ and $462 \div 21 = 22$. So $\dfrac{1071}{462} = \dfrac{51}{22}$. This is in lowest terms because dividing by the *greatest* common divisor leaves nothing further to cancel.
+
+</Solution>
+</Exercise>
+
+<Exercise n="3" rating="10" tests="the order of replacements">
+
+Suppose someone writes step E3 as "Set $n \leftarrow r$, then $m \leftarrow n$". What does this modified algorithm output on the input $(m, n) = (91, 35)$, and what does that tell you about the order of replacements?
+
+<Hint>
+
+Carry out the two replacements one at a time, using the value of $n$ *after* the first one.
+
+</Hint>
+
+<Solution>
+
+On $(91, 35)$, E1 gives $r = 91 \bmod 35 = 21 \ne 0$. The modified E3 first sets $n \leftarrow 21$, and then $m \leftarrow n$, which now copies the *new* $n$: $m = 21$. We have $(m, n) = (21, 21)$. E1 gives $r = 21 \bmod 21 = 0$, E2 stops, and the output is **21**. The true answer is 7.
+
+The lesson: replacements are performed in the written order, each seeing the effect of the previous ones. Swapping the order destroyed the old value of $n$ before $m$ could copy it.
+
+</Solution>
+</Exercise>
+
+<Exercise n="4" rating="10" tests="telling the five features apart">
+
+For each procedure, say which of the five features (finiteness, definiteness, input, output, effectiveness) it fails, and why. If you think it fails none, say so.
+
+1. "Set $x \leftarrow 10$. While $x > 0$, replace $x$ by $x + 1$. Then output $x$."
+2. "Choose a reasonable number $n$ and output $n^2$."
+3. "Given a real number $x$ specified by its infinite decimal expansion, output its integer part."
+4. "Print the first twenty perfect squares."
+
+<Hint>
+
+For (3), think about $x = 0.99999\ldots$ versus $x = 1.00000\ldots$ and how many digits you must read to tell them apart. For (4), reread the definition of *input*.
+
+</Hint>
+
+<Solution>
+
+1. **Fails finiteness.** $x$ starts positive and only grows, so the loop never ends and the output step is never reached.
+2. **Fails definiteness.** "Reasonable" is not specified rigorously: two readers could pick different numbers, and the instruction doesn't even say how to choose.
+3. **Fails effectiveness.** Reading the *whole* infinite expansion is not something pencil and paper can do, and no finite prefix is always enough: after reading 1000 nines you still cannot tell whether the integer part is 0 or 1.
+4. **Fails nothing.** It has zero inputs (allowed), twenty outputs (at least one), and is finite, definite and effective. It is an algorithm.
+
+</Solution>
+</Exercise>
+
+<Exercise n="5" rating="M10" tests="a fact the definition silently relies on">
+
+In a computational method $(Q, I, \Omega, f)$, prove that if $x_k \in \Omega$ then $x_j = x_k$ for every $j \ge k$. Why does this make "terminates in $k$ steps" unambiguous?
+
+<Hint>
+
+Use induction on $j$, starting at $j = k$. Remember what $f$ does to points of $\Omega$.
+
+</Hint>
+
+<Solution>
+
+**Base case** $j = k$: trivially $x_k = x_k$.
+
+**Inductive step:** suppose $x_j = x_k$ for some $j \ge k$. Then $x_j \in \Omega$ (because $x_k$ is), and $f$ fixes every point of $\Omega$, so $x_{j+1} = f(x_j) = x_j = x_k$.
+
+By induction, $x_j = x_k$ for all $j \ge k$. Consequently, once the sequence is in $\Omega$ it stays at one point, and there is a single *first* index $k$ with $x_k \in \Omega$. That is the number of steps, and the output $x_k$ is the same whichever later index you read it at.
+
+</Solution>
+</Exercise>
+
+<Exercise n="6" rating="15" tests="running the string-rewriting machine">
+
+Use the rewriting machine from the text with one rule: $\theta_0 = $ `ab`, $\phi_0 = $ (the empty string), $a_0 = 1$, $b_0 = 0$ (so $N = 1$). Run it by hand on `aaaabb`. Then say what it does to $a^m b^n$ in general, including when $n > m$, and whether it is an algorithm.
+
+<Hint>
+
+Where does the leftmost `ab` occur in a string of a's followed by b's? What does deleting it do to the counts?
+
+</Hint>
+
+<Solution>
+
+In $a^m b^n$ the only place an `ab` can occur is at the boundary between the a's and the b's. Deleting it removes one a and one b:
+
+`aaaabb` $\to$ `aaab` $\to$ `aa` $\to$ (no `ab` left, go to rule 1 = $N$, stop).
+
+In general the machine cancels pairs, leaving $a^{m-n}$ if $m \ge n$, or $b^{n-m}$ if $n > m$. It is an **algorithm**: every replacement makes the string shorter by two symbols, so it cannot go on forever.
+
+</Solution>
+</Exercise>
+
+<Exercise n="7" rating="15" tests="telling a method from an algorithm, formally">
+
+Describe the following as computational methods $(Q, I, \Omega, f)$: (a) "count down to zero": from a nonnegative integer, subtract 1 until 0 is reached; (b) a variant that is a computational method but **not** an algorithm. Then say how many steps (a) takes on input $x$.
+
+<Hint>
+
+Take $Q$ to be the nonnegative integers. For (b), you may restrict the inputs $I$ so that the sequence never reaches $\Omega$.
+
+</Hint>
+
+<Solution>
+
+**(a)** Let $Q = \{0, 1, 2, \dots\}$, $I = Q$, $\Omega = \{0\}$, and $f(q) = q - 1$ for $q > 0$, $f(0) = 0$ (as required, $f$ fixes $\Omega$). On input $x$ the sequence is $x, x-1, \dots, 1, 0$, which first reaches $\Omega$ at step $x$. So it terminates in exactly $x$ steps, for every input: an algorithm.
+
+**(b)** Keep $Q$ and $\Omega = \{0\}$, but let $I = \{1, 2, 3, \dots\}$ and $f(q) = q + 1$ for $q > 0$, $f(0) = 0$. Starting from $x \ge 1$ the sequence $x, x+1, x+2, \dots$ never reaches 0. It satisfies the definition of a computational method, but no input terminates, so it is not an algorithm.
+
+*Beyond the book:* there are rules for which nobody knows whether they are algorithms. The famous one: $\Omega = \{1\}$, $I = \{1, 2, 3, \dots\}$, $f(q) = q/2$ if $q$ is even, $f(q) = 3q + 1$ if $q$ is odd (and $f(1) = 1$). Whether this reaches 1 from every starting number is the *Collatz problem*, which, as far as the author knows, is still unproved.
+
+</Solution>
+</Exercise>
+
+<Exercise n="8" rating="M15" tests="proving the invariant by induction">
+
+Prove, by induction on the number of passes, that the set of common divisors of $m$ and $n$ is the same at every execution of E1 as it was at the start. Then use it to explain, in two sentences, why Algorithm E is *correct* (given that it terminates).
+
+<Hint>
+
+The key step is the identity $m = qn + r$. Show "$d$ divides $m$ and $n$" if and only if "$d$ divides $n$ and $r$".
+
+</Hint>
+
+<Solution>
+
+Let $D(m, n)$ denote the set of common divisors of $m$ and $n$, and let $(m_k, n_k)$ be the values at the $k$-th execution of E1 (counting from $k = 0$).
+
+**Claim:** $D(m_k, n_k) = D(m_0, n_0)$ for every $k$ for which the $k$-th execution occurs.
+
+**Base case** $k = 0$: trivial.
+
+**Inductive step:** suppose the claim holds for $k$ and that E3 runs after the $k$-th pass. Then $m_{k+1} = n_k$ and $n_{k+1} = r$, where $m_k = qn_k + r$. If $d$ divides $m_k$ and $n_k$ it divides $r = m_k - qn_k$; conversely if $d$ divides $n_k$ and $r$ it divides $m_k = qn_k + r$. So $D(m_k, n_k) = D(n_k, r) = D(m_{k+1}, n_{k+1})$, and by the inductive hypothesis this equals $D(m_0, n_0)$.
+
+**Correctness.** When the algorithm stops, $r = 0$, so $n_k$ divides $m_k$ and $D(m_k, n_k)$ is exactly the set of divisors of $n_k$, whose largest element is $n_k$. As $D(m_k, n_k) = D(m_0, n_0)$, the output $n_k$ is the greatest common divisor of the original inputs.
+
+</Solution>
+</Exercise>
+
+<Exercise n="9" rating="20" tests="finite versus reasonable">
+
+Change Algorithm E by replacing the division in E1 with repeated subtraction, as follows. **S1.** If $m = n$, stop; the answer is $m$. **S2.** If $m > n$, set $m \leftarrow m - n$; otherwise set $n \leftarrow n - m$. Go back to S1. (a) Show that this is an algorithm: it terminates, and its answer is correct. (b) Compare how many times S2 runs with how many times E1 runs, on $(1071, 462)$ and on $(1000000, 1)$.
+
+<Hint>
+
+For termination, find a quantity that strictly decreases and stays positive. For correctness, show that subtracting one number from the other doesn't change the set of common divisors.
+
+</Hint>
+
+<Solution>
+
+**(a) Termination.** Both numbers stay positive (we subtract the smaller from the larger, and they are not equal when we do), and the sum $m + n$ strictly decreases at every execution of S2. A strictly decreasing sequence of positive integers must end, so S2 runs finitely often.
+
+**Correctness.** If $m > n$, then any $d$ dividing $m$ and $n$ divides $m - n$, and any $d$ dividing $m - n$ and $n$ divides $m = (m - n) + n$; so $D(m, n) = D(m - n, n)$, and likewise when $n > m$. The set of common divisors never changes. When $m = n$, the common divisors of $m$ and $m$ are the divisors of $m$, the largest being $m$. So the output is the gcd.
+
+**(b) Counting.** We ran both versions (our C++ checks): on $(1071, 462)$ the subtraction version performs **11** subtractions, while Algorithm E runs E1 **3** times. On $(1000000, 1)$ the subtraction version performs **999 999** subtractions; Algorithm E runs E1 **once**, because $1000000 \bmod 1 = 0$.
+
+Both are finite, and both are correct. But only one is *reasonably* finite for large inputs: this is the book's point (printed p. 6) that "finite" is not a strong enough requirement in practice.
+
+</Solution>
+</Exercise>
+
+<Exercise n="10" rating="20" tests="implementing and measuring">
+
+Write Algorithm E in C++ and in MMIX (or use the programs in the text). (a) Check your answers on $(1071, 462)$ and $(35, 91)$. (b) Using the MMIX simulator, run the MMIX program on $(832040, 514229)$ (hint: register values above 65535 need `SETL` plus `INCML`) and compare its cost with the $(1071, 462)$ run. How many times does E1 execute in each case, and does the cost per pass look roughly constant?
+
+<Hint>
+
+`mmix -P prog.mmo` prints a profile, including the number of times `DIV` ran, which is the number of E1 executions. Divide the total oops by that number.
+
+</Hint>
+
+<Solution>
+
+**(a)** Both programs print or leave 21 for $(1071, 462)$ and 7 for $(35, 91)$ (the C++ `static_assert`s in the text check both at compile time).
+
+**(b)** To load 832040 into a register: $832040 = 12 \cdot 65536 + 45608$, so use `SETL m,45608` followed by `INCML m,12`; similarly $514229 = 7 \cdot 65536 + 55477$. Running the program gives gcd 1 (the numbers are coprime). The profile shows `DIV` executed **28** times, and the simulator reports 170 instructions and **1828 oops**.
+
+For $(1071, 462)$: 3 passes and 201 oops. Per pass: $201 / 3 = 67$ and $1828 / 28 \approx 65.3$ oops. So the cost per pass is roughly constant, about 65 oops (60 of them for the `DIV`), and the *total* cost is essentially "number of passes times 65". That is why counting executions of E1 is so informative. Note that the Fibonacci input has far more passes than the first, although neither number is huge.
+
+</Solution>
+</Exercise>
+
+<Exercise n="11" rating="M20" tests="proving that passes are few">
+
+(a) Show that if $m \ge n \ge 1$ then $m \bmod n < m/2$. (b) Deduce that during Algorithm E the value of $n$ at least halves every two passes. (c) Conclude that E1 executes fewer than $2 \log_2 n + 2$ times, for every $m$. (This turns "finite" into "reasonably finite".)
+
+<Hint>
+
+For (a), split on whether $n \le m/2$ or $n > m/2$. For (b), look at the pair after one pass: it is $(n, r)$ with $n > r$, so (a) applies to it from then on.
+
+</Hint>
+
+<Solution>
+
+**(a)** If $n \le m/2$, then $m \bmod n < n \le m/2$. If $n > m/2$, then $m < 2n$ and $m \ge n$, so the quotient is 1 and $m \bmod n = m - n < m/2$ (because $n > m/2$).
+
+**(b)** Let $n_0 = n$, and let $n_{k+1}$ be the remainder found by the $k$-th execution of E1 (counting from $k = 0$). The $(k+1)$-th execution of E1 then sees the pair $(m, n) = (n_k, n_{k+1})$, in which $n_k > n_{k+1}$ (a remainder is smaller than the divisor). The remainder it finds is $n_{k+2} = n_k \bmod n_{k+1}$. Apply (a) to the pair $(n_k, n_{k+1})$, whose first component is at least its second: $n_{k+2} < n_k / 2$. This holds for every $k \ge 0$, so **every two passes, the divisor more than halves.**
+
+**(c)** Suppose E1 runs $K + 1$ times, so $n_0, \dots, n_K \ge 1$ and $n_{K+1} = 0$. If $K \ge 2$, put $i = \lfloor K/2 \rfloor \ge 1$; then $1 \le n_{2i} < n/2^i$, so $2^i < n$ and $i < \log_2 n$. Since $K \le 2i + 1$, we get $K < 2 \log_2 n + 1$, so $K + 1 < 2 \log_2 n + 2$. The cases $K \le 1$ are checked directly ($K + 1 \le 2$, and $n \ge 2$ then gives $2 \log_2 n + 2 \ge 4$; for $n = 1$ the algorithm runs E1 once).
+
+*Check:* we also verified the bound by brute force for every pair $1 \le m, n \le 3000$.
+
+</Solution>
+</Exercise>
+
+<Exercise n="12" rating="M20" tests="extending an algorithm and reusing a proof">
+
+Describe an algorithm for the greatest common divisor of **three** positive integers $a$, $b$, $c$, and prove it correct. Compute $\gcd(84, 126, 210)$ with it. (You may use this consequence of the proof of Algorithm E: *every* common divisor of $m$ and $n$ divides $\gcd(m, n)$.)
+
+<Hint>
+
+Compute $\gcd(a, b)$ first. Show that $d$ divides all of $a$, $b$, $c$ exactly when $d$ divides both $\gcd(a, b)$ and $c$.
+
+</Hint>
+
+<Solution>
+
+**Algorithm.** Run Algorithm E on $(a, b)$ to get $g = \gcd(a, b)$; then run it on $(g, c)$; the result is the answer. Both runs are finite and each step is effective, so this is an algorithm.
+
+**Correctness.** We show that the common divisors of $a, b, c$ are exactly the common divisors of $g$ and $c$.
+
+- If $d$ divides $a$, $b$ and $c$, then $d$ is a common divisor of $a$ and $b$, so it divides $g$ (by the quoted consequence), and it divides $c$. So $d$ is a common divisor of $g$ and $c$.
+- If $d$ divides $g$ and $c$, then since $g$ divides $a$ and $b$, $d$ divides $a$, $b$ and $c$.
+
+The two sets of common divisors are equal, so their greatest elements are equal: $\gcd(a, b, c) = \gcd(g, c)$.
+
+**Example.** $\gcd(84, 126)$: $126 = 1 \cdot 84 + 42$, $84 = 2 \cdot 42 + 0$, so $g = 42$. Then $\gcd(42, 210)$: $210 = 5 \cdot 42 + 0$, so the answer is **42**.
+
+</Solution>
+</Exercise>
+
+## The book's own exercises for this section
+
+The book's exercises for §1.1 are on printed p. 9, with answers in the Answers section (printed p. 466 onward). We don't reproduce them. Here is what each one asks, in our words, with its rating and when to try it. Those the book marks as especially instructive are starred.
+
+| # | Rating | What it asks | When to try it |
+| --- | --- | --- | --- |
+| 1 | 10 | Rearrange four variables with the fewest replacements. | After "The replacement arrow". |
+| 2 | 15 | Prove that $m > n$ at the start of E1, except possibly the first time. | After the finiteness part. |
+| 3 | 20 | Rewrite Algorithm E to avoid trivial replacements such as $m \leftarrow n$ (call it Algorithm F). | After the program section. |
+| 4 | 16 | Compute one more gcd by Algorithm E. | Any time: a quick check. |
+| 5 &#9733; | 12 | Show that the book's own "Procedure for Reading" fails at least three of the five features, and list how its format differs from Algorithm E. | Right now; it is fun, and it tests the five features. |
+| 6 | 20 | Compute the average number $T_5$ of passes for $n = 5$. | After the analysis section. |
+| 7 &#9733; | HM21 | For a *fixed* $m$ and $n$ ranging over all positive integers: is the average well defined, and is it related to $T_m$? | If you know a little calculus. |
+| 8 | M25 | Find a string-rewriting algorithm for the gcd, with input $a^m b^n$. | After the formal section. |
+| 9 &#9733; | M30 | Define precisely what it means for one computational method to *simulate* another, which is what "program X implements algorithm Y" really says. | The capstone for the formal part. |
+
+## Active recall
+
+Tap a card to see the answer, then mark whether you knew it. Cards come back when you press *Shuffle* or *Start over*.
+
+<Flashcards>
+<Card>
+<Front>
+
+Name the **five features** of an algorithm.
+
+</Front>
+<Back>
+
+Finiteness, definiteness, input (zero or more), output (one or more), effectiveness.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+What is the difference between an **algorithm** and a **computational method**?
+
+</Front>
+<Back>
+
+A computational method has every feature of an algorithm *except possibly finiteness*. An algorithm is a computational method that always terminates in finitely many steps.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+What does step E1 of Euclid's algorithm guarantee about $r$?
+
+</Front>
+<Back>
+
+$r$ is the remainder of $m$ divided by $n$, so $0 \le r < n$.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+Why does Algorithm E **terminate**?
+
+</Front>
+<Back>
+
+Each time E3 runs, the new $n$ is the old remainder $r$, which is *smaller* than the old $n$. So $n$ is a strictly decreasing sequence of positive integers, and that cannot go on forever.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+Why is Algorithm E's answer **correct**?
+
+</Front>
+<Back>
+
+From $m = qn + r$: the pairs $(m, n)$ and $(n, r)$ have exactly the same common divisors. So every pass preserves them. At the end $r = 0$, $n$ divides $m$, and the largest common divisor is $n$.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+What is the difference between $=$ and $\leftarrow$?
+
+</Front>
+<Back>
+
+$=$ is a *condition* that can be tested ("is $m$ equal to $n$?"). $\leftarrow$ is an *action*: evaluate the right-hand side with the current values and store it in the variable on the left.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+What does **effective** mean, and give a non-effective step.
+
+</Front>
+<Back>
+
+Every operation is basic enough to be done exactly, in finite time, with pencil and paper. Not effective: operating on a real number given by an infinite decimal expansion, or deciding a question nobody knows how to settle.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+Why is finiteness **not enough** for a useful algorithm?
+
+</Front>
+<Back>
+
+Finite can still mean absurdly long (the book's example is a finite chess-solving algorithm that needs fantastic amounts of time). Useful algorithms need a *reasonable* number of steps, which is what analysis measures.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+Define **analysis of algorithms**, and how it differs from the **theory of algorithms**.
+
+</Front>
+<Back>
+
+Analysis: determine an algorithm's quantitative behaviour (e.g. how many times each step runs). Theory: studies whether effective algorithms exist at all for computing particular quantities.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+How does $T_n$ grow, where $T_n$ is the average number of times E1 runs as $m$ ranges over all positive integers?
+
+</Front>
+<Back>
+
+Like the natural logarithm: $T_n \approx \dfrac{12 (\ln 2)}{\pi^{2}} \ln n$, with $12 \ln 2 / \pi^2 \approx 0.843$.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+State the formal definition of a **computational method**.
+
+</Front>
+<Back>
+
+A quadruple $(Q, I, \Omega, f)$: $Q$ a set of states, $I, \Omega \subseteq Q$ inputs and outputs, and $f : Q \to Q$ with $f(q) = q$ for all $q \in \Omega$.
+
+</Back>
+</Card>
+<Card>
+<Front>
+
+When does a computational sequence **terminate in $k$ steps**?
+
+</Front>
+<Back>
+
+$x_0 = x$, $x_{j+1} = f(x_j)$, and $k$ is the *smallest* index with $x_k \in \Omega$. The output is $x_k$.
+
+</Back>
+</Card>
+</Flashcards>
+
+### Self-check
+
+Without looking back, can you:
+
+- state Algorithm E, trace it on a pair you choose, and say what $r$ is at each pass;
+- explain the five features in your own words, with a procedure that fails each one;
+- reconstruct the proof that Algorithm E is correct, and the argument that it terminates;
+- say why $T_n$ is an *average* and why that average makes sense even though $m$ ranges over infinitely many values;
+- write down $(Q, I, \Omega, f)$ for a simple algorithm and trace its computational sequence?
+
+If any of these is shaky, go back to the matching part above, then try the exercise listed next to it in the table.
+
+### Revision sheet
+
+<Callout type="note" title="One screen to review before installment 2">
+- **Algorithm E.** E1: $r \leftarrow m \bmod n$. E2: if $r = 0$, stop with $n$. E3: $m \leftarrow n$, $n \leftarrow r$, go to E1.
+- **Five features:** finite, definite, input $\ge 0$, output $\ge 1$, effective.
+- **Finite:** $n$ strictly decreases. **Correct:** common divisors preserved. **Definite:** $m, n$ positive integers at every E1.
+- **Notation:** $\leftarrow$ acts, $=$ asks; order of replacements matters; $v[j]$ is $v_j$; comments are for readers.
+- **Cost:** count step executions; $m < n$ costs one extra pass (so E0 saves one); at most $2\log_2 n + 2$ passes; average $\approx 0.843 \ln n$.
+- **Formal:** $(Q, I, \Omega, f)$, sequence $x_{k+1} = f(x_k)$, terminate at the first $x_k \in \Omega$; algorithm = terminates for all inputs; effectiveness is added by restricting to string rewriting.
+- **Programs:** MMIX `DIV` + `GET` (about 60 oops per division); C++ `m % n`, `constexpr`, `static_assert`.
+- **Next:** mathematical induction (§1.2.1), which proves Algorithm E valid in two ways.
+</Callout>

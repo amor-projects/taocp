@@ -169,7 +169,6 @@
   border: 0;
   border-radius: 4px;
   background: var(--sun-t);
-  transform: rotate(-0.5deg);
   padding-bottom: 1.3rem;
   filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.16));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);

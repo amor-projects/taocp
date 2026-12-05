@@ -105,6 +105,56 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     since: 12,
     related: ["mmix"],
   },
+  {
+    id: "computational-method",
+    term: "computational method",
+    short:
+      "Like an algorithm, but possibly without finiteness. Formally: states, inputs, outputs and a rule.",
+    definition:
+      "A procedure with every feature of an algorithm except possibly finiteness. Formally, a quadruple made of a set of states, a subset of inputs, a subset of outputs, and a rule that sends each state to the next and leaves every output state unchanged. An algorithm is a computational method whose computation always terminates.",
+    since: 1,
+    related: ["algorithm", "finiteness"],
+  },
+  {
+    id: "replacement",
+    term: "replacement (assignment)",
+    short:
+      "Compute the right-hand side with the current values, then store it in the variable on the left.",
+    definition:
+      "The basic action written with a left arrow in the book: evaluate the right-hand side using the current values of the variables, then store the result in the variable on the left, discarding its old value. Replacements in a sequence happen in the order written, each seeing the effect of the previous ones. It is an action, not a test for equality.",
+    since: 1,
+    related: ["algorithm"],
+  },
+  {
+    id: "program",
+    term: "program",
+    short:
+      "A computational method expressed in a computer language, where every statement has a definite meaning.",
+    definition:
+      "The expression of a computational method in a computer language, a language in which every statement has a definite meaning. One algorithm can have many programs, in different languages and for different machines.",
+    since: 1,
+    related: ["algorithm", "computational-method"],
+  },
+  {
+    id: "analysis-of-algorithms",
+    term: "analysis of algorithms",
+    short:
+      "Determining an algorithm's quantitative behaviour, such as how many times each step runs.",
+    definition:
+      "The study of how an algorithm performs: for instance, how many times each of its steps is executed, in the worst case or on average. The book's first example is the average number of times step E1 of Euclid's algorithm runs. It is distinct from the theory of algorithms, which asks whether effective algorithms exist at all for computing particular quantities.",
+    since: 1,
+    related: ["algorithm", "euclids-algorithm"],
+  },
+  {
+    id: "loop-invariant",
+    term: "loop invariant",
+    short:
+      "A property that holds every time a loop begins a new pass; used to prove an algorithm correct.",
+    definition:
+      "A statement about an algorithm's variables that is true each time execution reaches a given point in a loop. For Euclid's algorithm it is: the set of common divisors of m and n never changes. Proving that such a property holds, together with a measure that strictly decreases, is the usual way to show an algorithm is correct and terminates. Section 1.2.1 develops this with induction.",
+    since: 1,
+    related: ["euclids-algorithm", "mathematical-induction"],
+  },
 ];
 
 export function getTerm(id: string): GlossaryEntry | undefined {

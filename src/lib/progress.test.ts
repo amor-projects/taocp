@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { parseProgress, withDone } from "./progress";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getServerProgressSnapshot, PROGRESS_KEY, parseProgress, withDone } from "./progress";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("progress storage", () => {
   it("parses a stored list and ignores junk", () => {
@@ -15,6 +19,33 @@ describe("progress storage", () => {
     expect(withDone(["a"], "a", true)).toEqual(["a"]);
     expect(withDone(["a", "b"], "a", false)).toEqual(["b"]);
     expect(withDone(["a"], "z", false)).toEqual(["a"]);
+  });
+
+  it("starts with the first installment completed", () => {
+    expect(getServerProgressSnapshot()).toEqual(["01-algorithms"]);
+  });
+
+  it("adds the initial completion to saved progress only once", async () => {
+    const values = new Map([[PROGRESS_KEY, "[]"]]);
+    const localStorage = {
+      getItem: vi.fn((key: string) => values.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => values.set(key, value)),
+    };
+    vi.stubGlobal("window", {
+      localStorage,
+      addEventListener: vi.fn(),
+    });
+    vi.resetModules();
+
+    const progress = await import("./progress");
+    expect(progress.getProgressSnapshot()).toEqual(["01-algorithms"]);
+
+    progress.setInstallmentDone("01-algorithms", false);
+    expect(values.get(PROGRESS_KEY)).toBe("[]");
+
+    vi.resetModules();
+    const reloadedProgress = await import("./progress");
+    expect(reloadedProgress.getProgressSnapshot()).toEqual([]);
   });
 
   it("never mutates its input", () => {
