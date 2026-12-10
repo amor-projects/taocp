@@ -7,7 +7,14 @@ import { loadPage } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await loadPage("style-guide");
-  return doc ? { title: doc.frontmatter.title, description: doc.frontmatter.summary } : {};
+  return doc
+    ? {
+        title: doc.frontmatter.title,
+        description: doc.frontmatter.summary,
+        alternates: { canonical: "/style-guide" },
+        robots: { index: false, follow: false },
+      }
+    : {};
 }
 
 export default async function StyleGuidePage() {

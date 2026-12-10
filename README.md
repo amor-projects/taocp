@@ -100,7 +100,10 @@ Skip once with `LEFTHOOK=0 git commit ...`.
 ## Deploying to Vercel
 
 Import the repository; the defaults work (Next.js preset, pnpm detected from `packageManager`, Node 22).
-Optionally set `NEXT_PUBLIC_SITE_URL` to your production URL for correct Open Graph links.
+The canonical production URL defaults to `https://taocp-companion.vercel.app`. Set
+`NEXT_PUBLIC_SITE_URL` to override it so canonical links, the sitemap, robots.txt and social-card
+metadata point to the public site. Vercel's `VERCEL_PROJECT_PRODUCTION_URL` is used when the explicit
+setting is absent; local development defaults to `http://localhost:3000`.
 Math and code are rendered during `next build`, so the deployed site needs no server-side runtime for them.
 
 ## Known limitations

@@ -24,7 +24,26 @@ export async function generateMetadata({
   const { slug } = await params;
   const doc = await loadInstallment(slug);
   if (!doc) return {};
-  return { title: doc.frontmatter.title, description: doc.frontmatter.summary };
+  const image = `/learn/${slug}/opengraph-image`;
+  const twitterImage = `/learn/${slug}/twitter-image`;
+  return {
+    title: doc.frontmatter.title,
+    description: doc.frontmatter.summary,
+    alternates: { canonical: `/learn/${slug}` },
+    openGraph: {
+      title: doc.frontmatter.title,
+      description: doc.frontmatter.summary,
+      type: "article",
+      url: `/learn/${slug}`,
+      images: [{ url: image, width: 1200, height: 630, alt: doc.frontmatter.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: doc.frontmatter.title,
+      description: doc.frontmatter.summary,
+      images: [{ url: twitterImage, alt: doc.frontmatter.title }],
+    },
+  };
 }
 
 export default async function InstallmentPage({ params }: { params: Promise<{ slug: string }> }) {

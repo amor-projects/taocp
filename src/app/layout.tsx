@@ -5,7 +5,7 @@ import { FloatingBitsy } from "@/components/floating-bitsy";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SITE } from "@/lib/site";
+import { SITE, siteUrl } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "@/styles/fonts.css";
 import "@/styles/tokens.css";
@@ -15,18 +15,36 @@ import "@/styles/prose.css";
 import "@/styles/diagram.css";
 import "@/styles/mathjax.css";
 
-function siteUrl(): URL {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return new URL(explicit ?? (vercel ? `https://${vercel}` : "http://localhost:3000"));
-}
-
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s | ${SITE.shortName}` },
   description: SITE.description,
   applicationName: SITE.shortName,
-  openGraph: { title: SITE.name, description: SITE.description, type: "website" },
+  alternates: { canonical: "/" },
+  category: "education",
+  keywords: [
+    "The Art of Computer Programming",
+    "TAOCP",
+    "Donald Knuth",
+    "algorithms",
+    "Fundamental Algorithms",
+    "MMIX",
+  ],
+  openGraph: {
+    title: SITE.name,
+    description: SITE.description,
+    type: "website",
+    siteName: SITE.shortName,
+    locale: "en_US",
+    url: "/",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SITE.name }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.name,
+    description: SITE.description,
+    images: [{ url: "/twitter-image", alt: SITE.name }],
+  },
 };
 
 export const viewport: Viewport = {

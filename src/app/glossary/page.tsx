@@ -7,6 +7,22 @@ import { INSTALLMENTS } from "@/lib/roadmap";
 export const metadata: Metadata = {
   title: "Glossary",
   description: "Every term introduced so far, with where it first appears.",
+  alternates: { canonical: "/glossary" },
+  openGraph: {
+    title: "Glossary",
+    description: "Every term introduced so far, with where it first appears.",
+    type: "website",
+    url: "/glossary",
+    images: [
+      { url: "/opengraph-image", width: 1200, height: 630, alt: "TAOCP Companion glossary" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Glossary",
+    description: "Every term introduced so far, with where it first appears.",
+    images: [{ url: "/twitter-image", alt: "TAOCP Companion glossary" }],
+  },
 };
 
 export default async function GlossaryPage() {
